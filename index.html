@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PulseSec | Central Interativa de Cibersegurança</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                        },
+                        dark: {
+                            950: '#06080d',
+                            900: '#0c101a',
+                            800: '#131a29',
+                            700: '#1e293b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-dark-950 text-zinc-100 font-sans antialiased selection:bg-cyber-500 selection:text-white">
+
+    <!-- Toast de feedback -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==========================================
+         ABA FLUTUANTE DE DETALHES DO ATAQUE
+         ========================================== -->
+    <div id="attack-modal-backdrop" onclick="handleModalBackdropClick(event)" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm items-center justify-center p-4">
+        <div id="attack-modal-card" class="w-full max-w-xl rounded-2xl bg-dark-900 border border-slate-700 shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-dark-950/70">
+                <div class="flex items-center gap-2.5">
+                    <span id="modal-attack-badge" class="px-2.5 py-1 rounded border text-xs font-mono font-bold"></span>
+                    <span class="text-[11px] font-mono text-slate-400">THREAT INTEL BRIEFING</span>
+                </div>
+                <button onclick="closeAttackModal()" class="p-1.5 rounded-lg bg-dark-800 hover:bg-dark-700 text-slate-300 hover:text-white transition-colors" aria-label="Fechar janela">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+                <div>
+                    <h3 id="modal-attack-title" class="text-xl sm:text-2xl font-extrabold text-white"></h3>
+                    <p id="modal-attack-route" class="text-xs font-mono text-cyber-400 mt-1"></p>
+                </div>
+
+                <div class="p-4 rounded-xl bg-dark-950 border border-slate-800 space-y-1.5">
+                    <span id="modal-how-heading" class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
+                        <i data-lucide="cpu" class="w-4 h-4 text-cyber-400"></i>
+                        Como esse ataque funciona
+                    </span>
+                    <p id="modal-attack-how" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+                </div>
+
+                <div class="p-4 rounded-xl bg-dark-950 border border-slate-800 space-y-2">
+                    <span id="modal-signs-heading" class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i data-lucide="eye" class="w-4 h-4"></i>
+                        Sinais de alerta no ambiente
+                    </span>
+                    <ul id="modal-attack-signs" class="space-y-1.5 text-xs text-slate-300 list-disc pl-5"></ul>
+                </div>
+
+                <div class="p-4 rounded-xl bg-dark-950 border border-slate-800 space-y-2">
+                    <span id="modal-mitigation-heading" class="text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        Como mitigar / responder
+                    </span>
+                    <ul id="modal-attack-mitigation" class="space-y-1.5 text-xs text-slate-300 list-disc pl-5"></ul>
+                </div>
+            </div>
+
+            <div class="px-6 py-3.5 border-t border-slate-800 bg-dark-950/60 flex items-center justify-end gap-2">
+                <button id="modal-close-btn" onclick="closeAttackModal()" class="px-4 py-2 rounded-xl bg-cyber-500 hover:bg-cyber-600 text-white text-xs font-bold transition-colors">
+                    Entendido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         1. NAVBAR
+         ========================================== -->
+    <header class="sticky top-0 z-40 bg-dark-950/85 backdrop-blur-md border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
+            <a href="#" class="flex items-center gap-3 group shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyber-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-cyber-500/20 group-hover:scale-105 transition-transform">
+                    <i data-lucide="shield-check" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <span class="font-extrabold text-xl tracking-tight text-white">Pulse<span class="text-cyber-400">Sec</span></span>
+                    <span class="block text-[11px] text-slate-400 font-mono uppercase tracking-wider">Threat Intelligence & SOC Lab</span>
+                </div>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+                <a href="#threat-map" data-i18n="navMap" class="hover:text-cyber-400 transition-colors">Mapa Global</a>
+                <a href="#log-analyzer" data-i18n="navLogs" class="hover:text-cyber-400 transition-colors">Analisador de Logs</a>
+                <a href="#url-inspector" data-i18n="navUrl" class="hover:text-cyber-400 transition-colors">Inspetor de URL</a>
+                <a href="#password-lab" data-i18n="navPwd" class="hover:text-cyber-400 transition-colors">Senhas & Higiene</a>
+                <a href="#soc-playbooks" data-i18n="navPlaybooks" class="hover:text-cyber-400 transition-colors">Playbooks</a>
+            </nav>
+
+            <div class="flex items-center gap-2.5 shrink-0">
+                <!-- Seletor de Idioma PT / EN (padrão PT) -->
+                <div class="inline-flex items-center rounded-xl bg-dark-800 border border-slate-700 p-0.5 text-xs font-mono font-bold">
+                    <button id="lang-btn-pt" onclick="setLanguage('pt')" class="px-2.5 py-1 rounded-lg bg-cyber-500 text-white transition-colors">
+                        PT
+                    </button>
+                    <button id="lang-btn-en" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition-colors">
+                        EN
+                    </button>
+                </div>
+
+                <span class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-mono font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span data-i18n="statusOnline">MONITORAMENTO ONLINE</span>
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==========================================
+         2. HERO + GLOBO 3D INTERATIVO
+         ========================================== -->
+    <section id="threat-map" class="relative overflow-hidden border-b border-slate-800/80 bg-gradient-to-b from-dark-900 via-dark-950 to-dark-950">
+        <div class="absolute top-10 left-1/2 -translate-x-1/2 w-[740px] h-[340px] bg-cyber-500/10 blur-[135px] rounded-full pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 relative z-10">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+                <div class="space-y-3 max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyber-500/10 border border-cyber-500/25 text-cyber-400 text-xs font-mono font-semibold">
+                        <i data-lucide="radar" class="w-3.5 h-3.5"></i>
+                        <span data-i18n="heroBadge">CENTRAL DE TELEMETRIA E DEFESA CIBERNÉTICA</span>
+                    </div>
+                    <h1 data-i18n="heroTitle" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight">
+                        Visibilidade, análise de logs e resposta rápida a ameaças.
+                    </h1>
+                    <p data-i18n="heroDesc" class="text-sm sm:text-base text-slate-400 leading-relaxed">
+                        Acompanhe o radar global 3D focado no Brasil, audite arquivos de log reais em busca de ataques, inspecione links suspeitos e valide a segurança das suas credenciais em um só painel.
+                    </p>
+                </div>
+
+                <!-- Filtros de Vetor e Controle do Globo -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="setVectorFilter('ALL')" data-vfilter="ALL" data-i18n="filterAll" class="vfilter-btn px-3 py-2 rounded-xl bg-cyber-500 text-white text-xs font-semibold transition-colors">
+                        Todos
+                    </button>
+                    <button onclick="setVectorFilter('DDoS / Flood')" data-vfilter="DDoS / Flood" class="vfilter-btn px-3 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 border border-slate-700 text-slate-300 text-xs font-semibold transition-colors">
+                        DDoS
+                    </button>
+                    <button onclick="setVectorFilter('Brute Force SSH')" data-vfilter="Brute Force SSH" class="vfilter-btn px-3 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 border border-slate-700 text-slate-300 text-xs font-semibold transition-colors">
+                        Brute Force
+                    </button>
+                    <button onclick="setVectorFilter('Phishing')" data-vfilter="Phishing" class="vfilter-btn px-3 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 border border-slate-700 text-slate-300 text-xs font-semibold transition-colors">
+                        Phishing
+                    </button>
+                    <button onclick="focusBrazilGlobe()" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-400"></i>
+                        <span data-i18n="btnBrazil">Brasil</span>
+                    </button>
+                    <button onclick="toggleGlobeFlow()" id="globe-toggle-btn" class="px-3.5 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 border border-slate-700 text-xs font-semibold text-white flex items-center gap-1.5 transition-colors">
+                        <i id="globe-toggle-icon" data-lucide="pause" class="w-4 h-4 text-cyber-400"></i>
+                        <span id="globe-toggle-label">Pausar</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid Globo + Feed Lateral -->
+            <div class="grid lg:grid-cols-12 gap-6 items-stretch">
+                <!-- Canvas do Globo 3D -->
+                <div class="lg:col-span-8 rounded-2xl bg-dark-900/90 border border-slate-800 p-4 sm:p-6 relative flex flex-col justify-between shadow-2xl overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 z-10">
+                        <span data-i18n="globeHint" class="font-mono flex items-center gap-1.5">
+                            <i data-lucide="globe" class="w-4 h-4 text-cyber-400"></i>
+                            Arraste para girar 3D • Role para zoom • Ritmo Lento
+                        </span>
+                        <div class="flex items-center gap-3 font-mono text-[11px]">
+                            <span class="flex items-center gap-1 text-red-400"><span class="w-2 h-2 rounded-full bg-red-500"></span> DDoS / Brute Force</span>
+                            <span class="flex items-center gap-1 text-amber-400"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Phishing</span>
+                            <span class="flex items-center gap-1 text-cyber-400"><span class="w-2 h-2 rounded-full bg-cyber-400"></span> Port Scan</span>
+                        </div>
+                    </div>
+
+                    <!-- Área do Canvas -->
+                    <div class="relative w-full h-[390px] sm:h-[460px] flex items-center justify-center my-2">
+                        <canvas id="threat-globe-canvas" class="w-full h-full cursor-grab active:cursor-grabbing touch-none"></canvas>
+                    </div>
+
+                    <!-- Contadores inferiores -->
+                    <div class="grid grid-cols-3 gap-3 pt-4 border-t border-slate-800/80 z-10">
+                        <div class="p-3 rounded-xl bg-dark-950/80 border border-slate-800/80">
+                            <span data-i18n="statEvents" class="text-[11px] text-slate-400 block">Eventos Detectados</span>
+                            <span id="stat-total-events" class="text-lg sm:text-xl font-extrabold font-mono text-white">0</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-dark-950/80 border border-slate-800/80">
+                            <span data-i18n="statTarget" class="text-[11px] text-slate-400 block">Destino Mais Visado</span>
+                            <span id="stat-top-target" class="text-sm sm:text-base font-extrabold font-mono text-cyber-400 truncate block">São Paulo (BR)</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-dark-950/80 border border-slate-800/80">
+                            <span data-i18n="statVector" class="text-[11px] text-slate-400 block">Vetor Principal</span>
+                            <span id="stat-top-vector" class="text-sm sm:text-base font-extrabold font-mono text-amber-400 truncate block">Brute Force SSH</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feed de Eventos em Tempo Real -->
+                <div class="lg:col-span-4 rounded-2xl bg-dark-900/90 border border-slate-800 p-5 flex flex-col justify-between shadow-2xl">
+                    <div>
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="activity" class="w-4 h-4 text-red-400"></i>
+                                <h2 data-i18n="feedTitle" class="text-sm font-bold text-white uppercase tracking-wider">Feed de Eventos</h2>
+                            </div>
+                            <span class="text-[11px] font-mono text-emerald-400">REAL-TIME</span>
+                        </div>
+                        <p data-i18n="feedHint" class="text-[11px] text-slate-400 mt-2">Clique na linha para focar no globo; clique no nome do ataque para ver detalhes.</p>
+
+                        <div id="live-attack-feed" class="mt-2.5 space-y-2.5 max-h-[405px] overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+                        <span data-i18n="feedFooter">Integração com Analisador de Logs</span>
+                        <a href="#log-analyzer" data-i18n="feedSendLog" class="text-cyber-400 hover:underline font-semibold">Enviar log →</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         3. ANALISADOR DE LOGS REAIS (BLUE TEAM / SOC)
+         ========================================== -->
+    <section id="log-analyzer" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-b border-slate-800/80">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div class="max-w-3xl">
+                <span data-i18n="logSub" class="text-xs font-mono font-bold text-red-400 uppercase tracking-wider">Módulo 01 • Auditoria e Detecção de Anomalias</span>
+                <h2 data-i18n="logTitle" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Analisador de Logs (SSH, Web & Firewall)</h2>
+                <p data-i18n="logDesc" class="text-sm text-slate-400 mt-2">
+                    Cole linhas de log reais do seu servidor, roteador ou aplicação. O motor extrai endereços IP, identifica tentativas de força bruta, SQL Injection, Path Traversal e projeta os alertas no mapa.
+                </p>
+            </div>
+            <button onclick="exportLogReport()" id="export-log-btn" disabled class="px-4 py-2.5 rounded-xl bg-dark-800 hover:bg-dark-700 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-700 text-xs font-semibold text-white flex items-center gap-2 self-start sm:self-auto transition-colors">
+                <i data-lucide="download" class="w-4 h-4 text-cyber-400"></i>
+                <span data-i18n="btnExportTxt">Exportar Relatório (.TXT)</span>
+            </button>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-6 rounded-2xl bg-dark-900 border border-slate-800 p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <label for="raw-log-input" data-i18n="logLabel" class="text-xs font-semibold text-slate-300">Cole os logs brutos abaixo</label>
+                    <button onclick="loadSampleLogs()" data-i18n="logSampleBtn" class="text-xs font-mono text-cyber-400 hover:underline">
+                        Carregar amostra de log
+                    </button>
+                </div>
+
+                <textarea 
+                    id="raw-log-input" 
+                    rows="9"
+                    placeholder="Cole aqui linhas de /var/log/auth.log, access.log (Nginx/Apache) ou logs de firewall..."
+                    class="w-full p-4 rounded-xl bg-dark-950 border border-slate-700 font-mono text-xs text-emerald-300 placeholder:text-slate-600 focus:outline-none focus:border-cyber-500 leading-relaxed"
+                ></textarea>
+
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <button onclick="clearLogAnalyzer()" data-i18n="btnClear" class="px-4 py-2.5 rounded-xl bg-dark-800 hover:bg-dark-700 text-xs font-semibold text-slate-300 transition-colors">
+                        Limpar
+                    </button>
+                    <button onclick="analyzeRawLogs()" class="px-6 py-2.5 rounded-xl bg-cyber-500 hover:bg-cyber-600 text-white text-xs font-bold transition-colors flex items-center gap-2 shadow-lg shadow-cyber-500/20">
+                        <i data-lucide="scan-search" class="w-4 h-4"></i>
+                        <span data-i18n="logAuditBtn">Processar e Auditar Logs</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="lg:col-span-6 rounded-2xl bg-dark-900 border border-slate-800 p-6 min-h-[340px] flex flex-col justify-between" id="log-analysis-result">
+                <div class="py-12 text-center space-y-2 my-auto">
+                    <div class="w-12 h-12 rounded-full bg-dark-800 mx-auto flex items-center justify-center text-slate-400">
+                        <i data-lucide="file-terminal" class="w-6 h-6"></i>
+                    </div>
+                    <p data-i18n="logEmptyTitle" class="text-sm font-bold text-white">Nenhum log processado ainda</p>
+                    <p data-i18n="logEmptyDesc" class="text-xs text-slate-400 max-w-sm mx-auto">Cole seus logs ao lado ou clique em "Carregar amostra de log" para identificar IPs ofensores e assinaturas de ataque.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         4. INSPETOR DE URL & PHISHING
+         ========================================== -->
+    <section id="url-inspector" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-b border-slate-800/80">
+        <div class="max-w-3xl mb-8">
+            <span data-i18n="urlSub" class="text-xs font-mono font-bold text-cyber-400 uppercase tracking-wider">Módulo 02 • Prevenção contra Engenharia Social</span>
+            <h2 data-i18n="urlTitle" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Inspetor de Links & Phishing</h2>
+            <p data-i18n="urlDesc" class="text-sm text-slate-400 mt-2">
+                Cole uma URL suspeita para analisar indicadores técnicos como protocolo inseguro, uso de IP direto, encurtadores, punycode (homógrafos), excesso de subdomínios e palavras-gatilho.
+            </p>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-6 rounded-2xl bg-dark-900 border border-slate-800 p-6 space-y-5">
+                <div>
+                    <label for="url-input" data-i18n="urlLabel" class="block text-xs font-semibold text-slate-300 mb-2">URL para inspeção</label>
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <input 
+                            type="text" 
+                            id="url-input" 
+                            placeholder="Ex: http://atualizacao-pix-seguro.xyz/login" 
+                            class="w-full px-4 py-3 rounded-xl bg-dark-950 border border-slate-700 text-sm font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-cyber-500"
+                        >
+                        <button onclick="analyzeURL()" class="px-5 py-3 rounded-xl bg-cyber-500 hover:bg-cyber-600 text-white text-sm font-bold shrink-0 transition-colors flex items-center justify-center gap-2">
+                            <i data-lucide="search-check" class="w-4 h-4"></i>
+                            <span data-i18n="btnAnalyze">Analisar</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <span data-i18n="urlSamplesLabel" class="text-xs text-slate-400 block">Testar exemplos rápidos:</span>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="loadSampleURL('https://github.com/celsofrancys')" data-i18n="urlExLegit" class="px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-300 text-xs font-mono transition-colors">
+                            Domínio Legítimo
+                        </button>
+                        <button onclick="loadSampleURL('http://192.168.1.45/validar-conta-banco')" data-i18n="urlExIp" class="px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-300 text-xs font-mono transition-colors">
+                            IP Direto + HTTP
+                        </button>
+                        <button onclick="loadSampleURL('https://xn--nubnk-9qa.suporte-verificacao.xyz/pix')" data-i18n="urlExPuny" class="px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 text-amber-300 text-xs font-mono transition-colors">
+                            Punycode + TLD Suspeito
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-xl bg-dark-950 border border-slate-800 space-y-2 text-xs text-slate-400">
+                    <p data-i18n="urlRulesTitle" class="font-bold text-slate-200 flex items-center gap-1.5">
+                        <i data-lucide="info" class="w-4 h-4 text-cyber-400"></i>
+                        Regras heurísticas aplicadas:
+                    </p>
+                    <ul id="url-rules-list" class="list-disc pl-5 space-y-1">
+                        <li>Verificação de transporte cifrado (<code class="text-slate-200">HTTPS</code> vs <code class="text-red-400">HTTP</code>);</li>
+                        <li>Detecção de IPv4 bruto, símbolo <code class="text-amber-400">@</code> e encurtadores (<code class="text-slate-200">bit.ly, tinyurl, t.co</code>);</li>
+                        <li>Identificação de domínio internacionalizado Punycode (<code class="text-amber-400">xn--</code>) usado em ataques homógrafos;</li>
+                        <li>Análise de subdomínios excessivos e termos de urgência financeira.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="lg:col-span-6 rounded-2xl bg-dark-900 border border-slate-800 p-6 min-h-[300px] flex flex-col justify-between" id="url-result-card">
+                <div class="py-10 text-center space-y-2 my-auto">
+                    <div class="w-12 h-12 rounded-full bg-dark-800 mx-auto flex items-center justify-center text-slate-400">
+                        <i data-lucide="link-2" class="w-6 h-6"></i>
+                    </div>
+                    <p data-i18n="urlEmptyTitle" class="text-sm font-bold text-white">Aguardando URL para inspeção</p>
+                    <p data-i18n="urlEmptyDesc" class="text-xs text-slate-400 max-w-sm mx-auto">Cole um link acima ou clique em um dos exemplos ao lado para gerar o relatório técnico de risco.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         5. LABORATÓRIO DE SENHAS & HIGIENE DIGITAL
+         ========================================== -->
+    <section id="password-lab" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-b border-slate-800/80">
+        <div class="max-w-3xl mb-8">
+            <span data-i18n="pwdSub" class="text-xs font-mono font-bold text-emerald-400 uppercase tracking-wider">Módulo 03 • Criptografia & Autenticação</span>
+            <h2 data-i18n="pwdTitle" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Laboratório de Senhas & Higiene Digital</h2>
+            <p data-i18n="pwdDesc" class="text-sm text-slate-400 mt-2">
+                Avalie a entropia em bits localmente no seu navegador ou gere senhas aleatórias e passphrases memoráveis usando Web Crypto API.
+            </p>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-7 rounded-2xl bg-dark-900 border border-slate-800 p-6 space-y-5">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label for="pwd-test-input" data-i18n="pwdLabel" class="text-xs font-semibold text-slate-300">Digite ou gere uma credencial para testar</label>
+                        <span data-i18n="pwdLocalBadge" class="text-[11px] font-mono text-emerald-400">PROCESSAMENTO LOCAL</span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input 
+                            type="text" 
+                            id="pwd-test-input" 
+                            oninput="evaluatePassword(this.value)"
+                            placeholder="Digite uma senha para calcular entropia..." 
+                            class="w-full px-4 py-3 rounded-xl bg-dark-950 border border-slate-700 text-sm font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
+                        >
+                        <button onclick="copyGeneratedPassword()" class="px-3.5 py-3 rounded-xl bg-dark-800 hover:bg-dark-700 border border-slate-700 text-slate-200 font-semibold text-xs shrink-0 transition-colors flex items-center justify-center gap-1.5" title="Copiar senha">
+                            <i data-lucide="copy" class="w-4 h-4 text-cyber-400"></i>
+                            <span data-i18n="btnCopy">Copiar</span>
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 mt-2.5">
+                        <button onclick="generateSecurePassword()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-dark-950 font-bold text-xs transition-colors flex items-center gap-1.5">
+                            <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+                            <span data-i18n="btnGenPwd">Gerar Senha Complexa (16 chars)</span>
+                        </button>
+                        <button onclick="generatePassphrase()" class="px-3.5 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 border border-slate-700 text-cyber-400 font-semibold text-xs transition-colors flex items-center gap-1.5">
+                            <i data-lucide="text-quote" class="w-3.5 h-3.5"></i>
+                            <span data-i18n="btnGenPhrase">Gerar Passphrase Memorável</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="flex justify-between text-xs font-semibold">
+                        <span id="pwd-strength-label" class="text-slate-400">Força: Aguardando entrada</span>
+                        <span id="pwd-entropy-label" class="font-mono text-cyber-400">0 bits</span>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full bg-dark-950 overflow-hidden border border-slate-800">
+                        <div id="pwd-strength-bar" class="h-full w-0 bg-slate-600 transition-all duration-300"></div>
+                    </div>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <div class="p-3.5 rounded-xl bg-dark-950 border border-slate-800">
+                        <span data-i18n="pwdCrackLabel" class="text-[11px] text-slate-400 block">Tempo estimado (Força Bruta GPU)</span>
+                        <span id="pwd-crack-time" class="text-sm font-extrabold font-mono text-white mt-1 block">—</span>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-dark-950 border border-slate-800">
+                        <span data-i18n="pwdPoolLabel" class="text-[11px] text-slate-400 block">Conjunto de Caracteres (Pool)</span>
+                        <span id="pwd-charset-size" class="text-sm font-extrabold font-mono text-cyber-400 mt-1 block">0 caracteres</span>
+                    </div>
+                </div>
+
+                <div id="pwd-feedback-list" class="space-y-1.5 text-xs text-slate-400"></div>
+            </div>
+
+            <div class="lg:col-span-5 rounded-2xl bg-dark-900 border border-slate-800 p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 data-i18n="hygieneTitle" class="text-base font-bold text-white flex items-center gap-2">
+                        <i data-lucide="list-checks" class="w-5 h-5 text-emerald-400"></i>
+                        Checklist de Higiene Digital
+                    </h3>
+                    <span id="hygiene-score-badge" class="px-2.5 py-1 rounded-lg bg-cyber-500/15 text-cyber-400 font-mono text-xs font-bold">0/5</span>
+                </div>
+                <p data-i18n="hygieneDesc" class="text-xs text-slate-400">Progresso salvo automaticamente no seu navegador:</p>
+
+                <div id="hygiene-checklist" class="space-y-2.5"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         6. PLAYBOOKS DE RESPOSTA A INCIDENTES
+         ========================================== -->
+    <section id="soc-playbooks" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+                <span data-i18n="pbSub" class="text-xs font-mono font-bold text-amber-400 uppercase tracking-wider">Módulo 04 • Procedimentos Operacionais</span>
+                <h2 data-i18n="pbTitle" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Playbooks de Resposta a Incidentes</h2>
+                <p data-i18n="pbDesc" class="text-sm text-slate-400 mt-2">Selecione um cenário de ocorrência para consultar a evidência técnica, o diagnóstico e as medidas de contenção.</p>
+            </div>
+            <button onclick="exportIncidentPlaybook()" class="px-4 py-2.5 rounded-xl bg-dark-800 hover:bg-dark-700 border border-slate-700 text-xs font-semibold text-white flex items-center gap-2 self-start sm:self-auto transition-colors">
+                <i data-lucide="download" class="w-4 h-4 text-cyber-400"></i>
+                <span data-i18n="btnExportPb">Exportar Playbook (.TXT)</span>
+            </button>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-4 space-y-3" id="incident-selector-list"></div>
+            <div class="lg:col-span-8 rounded-2xl bg-dark-900 border border-slate-800 p-6 space-y-5" id="incident-detail-panel"></div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         RODAPÉ
+         ========================================== -->
+    <footer class="border-t border-slate-800/80 bg-dark-900/50 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+            <p>© 2026 <strong class="text-slate-200">PulseSec</strong> — <span data-i18n="footerDev">Desenvolvido por</span> <a href="https://www.linkedin.com/in/celsofrancys/" target="_blank" rel="noopener noreferrer" class="text-cyber-400 hover:underline font-semibold">Celso Francys</a>.</p>
+            <p class="font-mono">HTML5 Canvas • Tailwind CSS • JavaScript ES6+ • Web Crypto API</p>
+        </div>
+    </footer>
+
+    <script>
+        const HYGIENE_STORAGE_KEY = "pulsesec_hygiene_v1";
+        let currentLang = "pt";
+
+        const i18n = {
+            pt: {
+                htmlLang: "pt-BR",
+                navMap: "Mapa Global",
+                navLogs: "Analisador de Logs",
+                navUrl: "Inspetor de URL",
+                navPwd: "Senhas & Higiene",
+                navPlaybooks: "Playbooks",
+                statusOnline: "MONITORAMENTO ONLINE",
+                heroBadge: "CENTRAL DE TELEMETRIA E DEFESA CIBERNÉTICA",
+                heroTitle: "Visibilidade, análise de logs e resposta rápida a ameaças.",
+                heroDesc: "Acompanhe o radar global 3D focado no Brasil, audite arquivos de log reais em busca de ataques, inspecione links suspeitos e valide a segurança das suas credenciais em um só painel.",
+                filterAll: "Todos",
+                btnBrazil: "Brasil",
+                btnPause: "Pausar",
+                btnResume: "Retomar",
+                globeHint: "Arraste para girar 3D • Role para zoom • Ritmo Lento",
+                statEvents: "Eventos Detectados",
+                statTarget: "Destino Mais Visado",
+                statVector: "Vetor Principal",
+                feedTitle: "Feed de Eventos",
+                feedHint: "Clique na linha para focar no globo; clique no nome do ataque para ver detalhes.",
+                feedFooter: "Integração com Analisador de Logs",
+                feedSendLog: "Enviar log →",
+                logSub: "Módulo 01 • Auditoria e Detecção de Anomalias",
+                logTitle: "Analisador de Logs (SSH, Web & Firewall)",
+                logDesc: "Cole linhas de log reais do seu servidor, roteador ou aplicação. O motor extrai endereços IP, identifica tentativas de força bruta, SQL Injection, Path Traversal e projeta os alertas no mapa.",
+                btnExportTxt: "Exportar Relatório (.TXT)",
+                logLabel: "Cole os logs brutos abaixo",
+                logSampleBtn: "Carregar amostra de log",
+                logPlaceholder: "Cole aqui linhas de /var/log/auth.log, access.log (Nginx/Apache) ou logs de firewall...",
+                btnClear: "Limpar",
+                logAuditBtn: "Processar e Auditar Logs",
+                logEmptyTitle: "Nenhum log processado ainda",
+                logEmptyDesc: 'Cole seus logs ao lado ou clique em "Carregar amostra de log" para identificar IPs ofensores e assinaturas de ataque.',
+                urlSub: "Módulo 02 • Prevenção contra Engenharia Social",
+                urlTitle: "Inspetor de Links & Phishing",
+                urlDesc: "Cole uma URL suspeita para analisar indicadores técnicos como protocolo inseguro, uso de IP direto, encurtadores, punycode (homógrafos), excesso de subdomínios e palavras-gatilho.",
+                urlLabel: "URL para inspeção",
+                urlPlaceholder: "Ex: http://atualizacao-pix-seguro.xyz/login",
+                btnAnalyze: "Analisar",
+                urlSamplesLabel: "Testar exemplos rápidos:",
+                urlExLegit: "Domínio Legítimo",
+                urlExIp: "IP Direto + HTTP",
+                urlExPuny: "Punycode + TLD Suspeito",
+                urlRulesTitle: "Regras heurísticas aplicadas:",
+                urlRulesHtml: `
+                    <li>Verificação de transporte cifrado (<code class="text-slate-200">HTTPS</code> vs <code class="text-red-400">HTTP</code>);</li>
+                    <li>Detecção de IPv4 bruto, símbolo <code class="text-amber-400">@</code> e encurtadores (<code class="text-slate-200">bit.ly, tinyurl, t.co</code>);</li>
+                    <li>Identificação de domínio internacionalizado Punycode (<code class="text-amber-400">xn--</code>) usado em ataques homógrafos;</li>
+                    <li>Análise de subdomínios excessivos e termos de urgência financeira.</li>
+                `,
+                urlEmptyTitle: "Aguardando URL para inspeção",
+                urlEmptyDesc: "Cole um link acima ou clique em um dos exemplos ao lado para gerar o relatório técnico de risco.",
+                pwdSub: "Módulo 03 • Criptografia & Autenticação",
+                pwdTitle: "Laboratório de Senhas & Higiene Digital",
+                pwdDesc: "Avalie a entropia em bits localmente no seu navegador ou gere senhas aleatórias e passphrases memoráveis usando Web Crypto API.",
+                pwdLabel: "Digite ou gere uma credencial para testar",
+                pwdLocalBadge: "PROCESSAMENTO LOCAL",
+                pwdPlaceholder: "Digite uma senha para calcular entropia...",
+                btnCopy: "Copiar",
+                btnGenPwd: "Gerar Senha Complexa (16 chars)",
+                btnGenPhrase: "Gerar Passphrase Memorável",
+                pwdCrackLabel: "Tempo estimado (Força Bruta GPU)",
+                pwdPoolLabel: "Conjunto de Caracteres (Pool)",
+                hygieneTitle: "Checklist de Higiene Digital",
+                hygieneDesc: "Progresso salvo automaticamente no seu navegador:",
+                pbSub: "Módulo 04 • Procedimentos Operacionais",
+                pbTitle: "Playbooks de Resposta a Incidentes",
+                pbDesc: "Selecione um cenário de ocorrência para consultar a evidência técnica, o diagnóstico e as medidas de contenção.",
+                btnExportPb: "Exportar Playbook (.TXT)",
+                footerDev: "Desenvolvido por",
+                modalHow: "Como esse ataque funciona",
+                modalSigns: "Sinais de alerta no ambiente",
+                modalMitigation: "Como mitigar / responder",
+                modalClose: "Entendido",
+                toastBrazil: "Globo 3D girando para o Brasil.",
+                toastCopied: "Credencial copiada para a área de transferência!",
+                toastCopyErr: "Não foi possível copiar automaticamente."
+            },
+            en: {
+                htmlLang: "en",
+                navMap: "Global Map",
+                navLogs: "Log Analyzer",
+                navUrl: "URL Inspector",
+                navPwd: "Passwords & Hygiene",
+                navPlaybooks: "Playbooks",
+                statusOnline: "MONITORING ONLINE",
+                heroBadge: "TELEMETRY & CYBER DEFENSE HUB",
+                heroTitle: "Visibility, log analysis, and rapid threat response.",
+                heroDesc: "Track the 3D global radar focused on Brazil, audit real log files for attacks, inspect suspicious links, and validate credential strength in one place.",
+                filterAll: "All",
+                btnBrazil: "Brazil",
+                btnPause: "Pause",
+                btnResume: "Resume",
+                globeHint: "Drag to rotate 3D • Scroll to zoom • Slow Pace",
+                statEvents: "Detected Events",
+                statTarget: "Top Targeted Destination",
+                statVector: "Top Attack Vector",
+                feedTitle: "Event Feed",
+                feedHint: "Click the row to focus on the globe; click the attack name for details.",
+                feedFooter: "Log Analyzer Integration",
+                feedSendLog: "Send log →",
+                logSub: "Module 01 • Auditing & Anomaly Detection",
+                logTitle: "Log Analyzer (SSH, Web & Firewall)",
+                logDesc: "Paste real log lines from your server, router, or app. The engine extracts IPs, flags brute force, SQL Injection, Path Traversal, and plots alerts on the map.",
+                btnExportTxt: "Export Report (.TXT)",
+                logLabel: "Paste raw logs below",
+                logSampleBtn: "Load sample log",
+                logPlaceholder: "Paste lines from /var/log/auth.log, access.log (Nginx/Apache), or firewall logs...",
+                btnClear: "Clear",
+                logAuditBtn: "Process & Audit Logs",
+                logEmptyTitle: "No logs processed yet",
+                logEmptyDesc: 'Paste your logs on the left or click "Load sample log" to spot offending IPs and attack signatures.',
+                urlSub: "Module 02 • Social Engineering Defense",
+                urlTitle: "Link & Phishing Inspector",
+                urlDesc: "Paste a suspicious URL to inspect technical signals such as plain HTTP, raw IPs, shorteners, Punycode (homographs), extra subdomains, and lure keywords.",
+                urlLabel: "URL to inspect",
+                urlPlaceholder: "Ex: http://urgent-account-verify.xyz/login",
+                btnAnalyze: "Analyze",
+                urlSamplesLabel: "Quick test examples:",
+                urlExLegit: "Legitimate Domain",
+                urlExIp: "Direct IP + HTTP",
+                urlExPuny: "Punycode + Risky TLD",
+                urlRulesTitle: "Heuristic checks applied:",
+                urlRulesHtml: `
+                    <li>Encrypted transport check (<code class="text-slate-200">HTTPS</code> vs <code class="text-red-400">HTTP</code>);</li>
+                    <li>Detection of raw IPv4, <code class="text-amber-400">@</code> symbol, and shorteners (<code class="text-slate-200">bit.ly, tinyurl, t.co</code>);</li>
+                    <li>Identification of Punycode domains (<code class="text-amber-400">xn--</code>) used in homograph spoofing;</li>
+                    <li>Excessive subdomain analysis and urgency/financial lure terms.</li>
+                `,
+                urlEmptyTitle: "Waiting for URL to inspect",
+                urlEmptyDesc: "Paste a link above or click one of the examples on the left to generate a risk report.",
+                pwdSub: "Module 03 • Cryptography & Authentication",
+                pwdTitle: "Password Lab & Digital Hygiene",
+                pwdDesc: "Estimate bit entropy locally in your browser or generate random passwords and memorable passphrases using Web Crypto API.",
+                pwdLabel: "Type or generate a credential to test",
+                pwdLocalBadge: "LOCAL PROCESSING",
+                pwdPlaceholder: "Type a password to calculate entropy...",
+                btnCopy: "Copy",
+                btnGenPwd: "Generate Strong Password (16 chars)",
+                btnGenPhrase: "Generate Memorable Passphrase",
+                pwdCrackLabel: "Estimated Time (GPU Brute Force)",
+                pwdPoolLabel: "Character Set (Pool)",
+                hygieneTitle: "Digital Hygiene Checklist",
+                hygieneDesc: "Progress saved automatically in your browser:",
+                pbSub: "Module 04 • Operational Runbooks",
+                pbTitle: "Incident Response Playbooks",
+                pbDesc: "Select an incident scenario to review log evidence, diagnosis, and containment steps.",
+                btnExportPb: "Export Playbook (.TXT)",
+                footerDev: "Developed by",
+                modalHow: "How this attack works",
+                modalSigns: "Environment warning signs",
+                modalMitigation: "How to mitigate / respond",
+                modalClose: "Got it",
+                toastBrazil: "3D globe rotating to Brazil.",
+                toastCopied: "Credential copied to clipboard!",
+                toastCopyErr: "Could not copy automatically."
+            }
+        };
+
+        function setLanguage(lang) {
+            currentLang = lang === "en" ? "en" : "pt";
+            const t = i18n[currentLang];
+            document.documentElement.lang = t.htmlLang;
+
+            document.getElementById("lang-btn-pt").className = currentLang === "pt"
+                ? "px-2.5 py-1 rounded-lg bg-cyber-500 text-white transition-colors"
+                : "px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition-colors";
+            document.getElementById("lang-btn-en").className = currentLang === "en"
+                ? "px-2.5 py-1 rounded-lg bg-cyber-500 text-white transition-colors"
+                : "px-2.5 py-1 rounded-lg text-slate-300 hover:text-white transition-colors";
+
+            document.querySelectorAll("[data-i18n]").forEach(el => {
+                const key = el.getAttribute("data-i18n");
+                if (t[key] !== undefined) {
+                    el.innerText = t[key];
+                }
+            });
+
+            document.getElementById("raw-log-input").placeholder = t.logPlaceholder;
+            document.getElementById("url-input").placeholder = t.urlPlaceholder;
+            document.getElementById("pwd-test-input").placeholder = t.pwdPlaceholder;
+            document.getElementById("url-rules-list").innerHTML = t.urlRulesHtml;
+
+            const toggleLabel = document.getElementById("globe-toggle-label");
+            if (toggleLabel) {
+                toggleLabel.innerText = isGlobePaused ? t.btnResume : t.btnPause;
+            }
+
+            const pwdVal = document.getElementById("pwd-test-input").value;
+            if (pwdVal) evaluatePassword(pwdVal);
+
+            renderHygieneChecklist();
+            renderIncidents();
+            lucide.createIcons();
+        }
+
+        function showToast(msg, type = "info") {
+            const container = document.getElementById("toast-container");
+            const el = document.createElement("div");
+            const color = type === "danger" ? "border-red-500" : type === "success" ? "border-emerald-500" : "border-cyber-500";
+            el.className = `pointer-events-auto px-4 py-3 rounded-xl bg-dark-800 border ${color} text-white text-xs font-semibold shadow-xl transition-all`;
+            el.innerText = msg;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = "0";
+                setTimeout(() => el.remove(), 250);
+            }, 2600);
+        }
+
+        /* ==========================================
+           BASE DE CONHECIMENTO DOS ATAQUES (MODAL)
+           ========================================== */
+        const attackDetailsDB = {
+            pt: {
+                "DDoS / Flood": {
+                    title: "Ataque DDoS / Flood (Negação de Serviço Distribuída)",
+                    how: "Múltiplas máquinas ou bots enviam um volume massivo de requisições ou pacotes (UDP, SYN, HTTP) simultaneamente contra um alvo para esgotar banda, conexões ou capacidade de processamento, tornando o serviço lento ou indisponível.",
+                    signs: [
+                        "Pico repentino de tráfego ou conexões vindas de dezenas/centenas de IPs distintos;",
+                        "Latência alta, timeouts HTTP (502/503/504) ou saturação do link/firewall;",
+                        "Repetição de requisições idênticas ou sessões TCP incompletas (SYN flood)."
+                    ],
+                    mitigation: [
+                        "Ativar proteção de borda / CDN / mitigação anti-DDoS e rate limiting;",
+                        "Filtrar padrões anômalos no firewall e aplicar SYN cookies / bloqueio de subnets abusivas;",
+                        "Isolar serviços críticos e manter planos de contingência com o provedor/ISP."
+                    ]
+                },
+                "Brute Force SSH": {
+                    title: "Força Bruta SSH (Tentativa Automatizada de Credenciais)",
+                    how: "Scripts automatizados testam sistematicamente combinações de usuários comuns (como root, admin, ubuntu) e senhas ou chaves na porta SSH (geralmente TCP 22) até encontrar uma credencial válida.",
+                    signs: [
+                        "Sequência rápida de mensagens 'Failed password' ou 'Invalid user' em /var/log/auth.log;",
+                        "Múltiplas conexões de curta duração vindas do mesmo IP ou faixa de rede;",
+                        "Aumento de falhas de autenticação fora do horário habitual de administração."
+                    ],
+                    mitigation: [
+                        "Usar autenticação apenas por chave SSH (desativando PermitRootLogin e PasswordAuthentication);",
+                        "Configurar Fail2Ban ou firewall para bloquear IPs com falhas repetidas;",
+                        "Restringir o acesso SSH via VPN ou lista de IPs confiáveis."
+                    ]
+                },
+                "Phishing": {
+                    title: "Phishing (Engenharia Social e Roubo de Credenciais)",
+                    how: "O atacante se passa por uma marca, instituição financeira, suporte ou colega confiável via e-mail, mensagem ou link falso para induzir a vítima a revelar senhas, códigos 2FA, dados de cartão ou executar arquivos maliciosos.",
+                    signs: [
+                        "Senso de urgência extrema ('sua conta será bloqueada em 2 horas', 'PIX pendente');",
+                        "Domínio parecido com o oficial, uso de Punycode (xn--), encadeamento de URLs ou falhas de SPF/DKIM/DMARC;",
+                        "Páginas de login pedindo credenciais fora do domínio oficial ou solicitando códigos inesperados."
+                    ],
+                    mitigation: [
+                        "Nunca clicar em links urgentes sem conferir o domínio real; acessar o serviço diretamente pelo navegador/app oficial;",
+                        "Usar 2FA resistente a phishing (FIDO2/Passkeys ou app autenticador) e gerenciador de senhas;",
+                        "Reportar o link/remetente ao SOC e forçar troca de senha caso haja exposição."
+                    ]
+                },
+                "Port Scan TCP": {
+                    title: "Varredura de Portas TCP (Reconhecimento de Rede)",
+                    how: "Uma ferramenta envia pacotes (como SYN, FIN ou ACK) para várias portas de um host ou rede para descobrir quais serviços estão abertos, filtrados ou fechados antes de planejar uma exploração.",
+                    signs: [
+                        "Conexões em sequência rápida em portas variadas (21, 22, 80, 443, 3389, 8080) vindas de um mesmo IP;",
+                        "Pacotes SYN sem conclusão de handshake ou rejeições (RST) em portas fechadas;",
+                        "Logs de firewall registrando varreduras periódicas na borda da rede."
+                    ],
+                    mitigation: [
+                        "Manter apenas as portas estritamente necessárias expostas (política default-deny);",
+                        "Ocultar painéis administrativos e serviços internos da internet pública;",
+                        "Monitorar se o IP de scan avança para tentativas de login ou exploração de vulnerabilidades."
+                    ]
+                }
+            },
+            en: {
+                "DDoS / Flood": {
+                    title: "DDoS / Flood Attack (Distributed Denial of Service)",
+                    how: "Multiple hosts or bots send a massive volume of requests or packets (UDP, SYN, HTTP) at once against a target to exhaust bandwidth, connection tables, or compute capacity, making the service slow or unavailable.",
+                    signs: [
+                        "Sudden traffic or connection spike from dozens or hundreds of distinct IPs;",
+                        "High latency, HTTP timeouts (502/503/504), or link/firewall saturation;",
+                        "Repeated identical requests or half-open TCP sessions (SYN flood)."
+                    ],
+                    mitigation: [
+                        "Enable edge protection / CDN / anti-DDoS mitigation and rate limiting;",
+                        "Filter anomalous traffic at the firewall and enable SYN cookies or block abusive subnets;",
+                        "Isolate critical services and keep contingency plans with your ISP/upstream."
+                    ]
+                },
+                "Brute Force SSH": {
+                    title: "SSH Brute Force (Automated Credential Guessing)",
+                    how: "Automated scripts systematically test combinations of common usernames (such as root, admin, ubuntu) and passwords or keys on the SSH port (usually TCP 22) until finding valid credentials.",
+                    signs: [
+                        "Rapid sequence of 'Failed password' or 'Invalid user' entries in /var/log/auth.log;",
+                        "Multiple short-lived connections from the same IP or subnet;",
+                        "Spike in authentication failures outside normal admin hours."
+                    ],
+                    mitigation: [
+                        "Use SSH key authentication only (disable PermitRootLogin and PasswordAuthentication);",
+                        "Configure Fail2Ban or firewall rules to block IPs with repeated failures;",
+                        "Restrict SSH access via VPN or an allowlisted IP range."
+                    ]
+                },
+                "Phishing": {
+                    title: "Phishing (Social Engineering & Credential Theft)",
+                    how: "An attacker impersonates a trusted brand, bank, support desk, or colleague via email, message, or fake link to trick the victim into disclosing passwords, 2FA codes, card data, or running malware.",
+                    signs: [
+                        "High urgency ('account suspended in 2 hours', 'pending transfer');",
+                        "Lookalike domains, Punycode (xn--), chained URLs, or SPF/DKIM/DMARC failures;",
+                        "Login pages asking for credentials off the real domain or unexpected verification codes."
+                    ],
+                    mitigation: [
+                        "Never click urgent links without checking the real domain; open the official site or app directly;",
+                        "Use phishing-resistant 2FA (FIDO2/Passkeys or authenticator app) and a password manager;",
+                        "Report the link/sender to the SOC and rotate passwords if exposed."
+                    ]
+                },
+                "Port Scan TCP": {
+                    title: "TCP Port Scan (Network Reconnaissance)",
+                    how: "A scanner sends packets (such as SYN, FIN, or ACK) across multiple ports on a host or network to map which services are open, filtered, or closed before attempting exploitation.",
+                    signs: [
+                        "Rapid sequential connections across varied ports (21, 22, 80, 443, 3389, 8080) from a single IP;",
+                        "Incomplete SYN handshakes or RST rejections on closed ports;",
+                        "Firewall logs recording periodic sweeps at the network perimeter."
+                    ],
+                    mitigation: [
+                        "Keep only strictly required ports exposed (default-deny policy);",
+                        "Keep admin panels and internal services off the public internet;",
+                        "Watch whether the scanning IP escalates to login attempts or exploit probes."
+                    ]
+                }
+            }
+        };
+
+        function openAttackModal(attackType, routeText = "", ipText = "") {
+            const db = attackDetailsDB[currentLang] || attackDetailsDB.pt;
+            const t = i18n[currentLang] || i18n.pt;
+            const info = db[attackType] || db["Brute Force SSH"];
+            const vectorObj = attackVectors.find(v => v.type === attackType) || attackVectors[1];
+
+            document.getElementById("modal-how-heading").lastChild.textContent = ` ${t.modalHow}`;
+            document.getElementById("modal-signs-heading").lastChild.textContent = ` ${t.modalSigns}`;
+            document.getElementById("modal-mitigation-heading").lastChild.textContent = ` ${t.modalMitigation}`;
+            document.getElementById("modal-close-btn").innerText = t.modalClose;
+
+            const badge = document.getElementById("modal-attack-badge");
+            badge.className = `px-2.5 py-1 rounded border text-xs font-mono font-bold ${vectorObj.badge}`;
+            badge.innerText = attackType;
+
+            document.getElementById("modal-attack-title").innerText = info.title;
+            const metaParts = [routeText, ipText ? `IP: ${ipText}` : ""].filter(Boolean);
+            document.getElementById("modal-attack-route").innerText = metaParts.length ? metaParts.join(" • ") : "";
+
+            document.getElementById("modal-attack-how").innerText = info.how;
+            document.getElementById("modal-attack-signs").innerHTML = info.signs.map(s => `<li>${s}</li>`).join("");
+            document.getElementById("modal-attack-mitigation").innerHTML = info.mitigation.map(m => `<li>${m}</li>`).join("");
+
+            const backdrop = document.getElementById("attack-modal-backdrop");
+            backdrop.classList.remove("hidden");
+            backdrop.classList.add("flex");
+            lucide.createIcons();
+        }
+
+        function closeAttackModal() {
+            const backdrop = document.getElementById("attack-modal-backdrop");
+            backdrop.classList.add("hidden");
+            backdrop.classList.remove("flex");
+        }
+
+        function handleModalBackdropClick(e) {
+            if (e.target.id === "attack-modal-backdrop") {
+                closeAttackModal();
+            }
+        }
+
+        window.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") closeAttackModal();
+        });
+
+        /* ==========================================
+           1. GLOBO 3D INTERATIVO + FOCO EM EVENTO
+           ========================================== */
+        const cities = [
+            { name: "São Paulo", country: "BRASIL", code: "BR", lat: -23.55, lon: -46.63 },
+            { name: "São Luís", country: "BRASIL", code: "BR", lat: -2.53, lon: -44.30 },
+            { name: "Rio de Janeiro", country: "BRASIL", code: "BR", lat: -22.90, lon: -43.17 },
+            { name: "Nova York", country: "EUA", code: "US", lat: 40.71, lon: -74.00 },
+            { name: "Ashburn", country: "EUA", code: "US", lat: 39.04, lon: -77.48 },
+            { name: "Frankfurt", country: "ALEMANHA", code: "DE", lat: 50.11, lon: 8.68 },
+            { name: "Amsterdã", country: "HOLANDA", code: "NL", lat: 52.36, lon: 4.90 },
+            { name: "Londres", country: "REINO UNIDO", code: "UK", lat: 51.50, lon: -0.12 },
+            { name: "Tóquio", country: "JAPÃO", code: "JP", lat: 35.68, lon: 139.69 },
+            { name: "Singapura", country: "SINGAPURA", code: "SG", lat: 1.35, lon: 103.81 },
+            { name: "Joanesburgo", country: "ÁFRICA DO SUL", code: "ZA", lat: -26.20, lon: 28.04 },
+            { name: "Sydney", country: "AUSTRÁLIA", code: "AU", lat: -33.86, lon: 151.20 },
+            { name: "Toronto", country: "CANADÁ", code: "CA", lat: 43.65, lon: -79.38 },
+            { name: "Seul", country: "COREIA DO SUL", code: "KR", lat: 37.56, lon: 126.97 }
+        ];
+
+        const continents = [
+            [[-10,-75],[5,-75],[10,-62],[0,-50],[-7,-35],[-23,-42],[-35,-55],[-54,-68],[-40,-73],[-18,-71]],
+            [[15,-92],[25,-110],[33,-117],[49,-124],[60,-140],[70,-160],[70,-80],[52,-56],[44,-66],[25,-80],[19,-96]],
+            [[36,-9],[43,-9],[48,-4],[54,8],[60,5],[70,25],[60,32],[45,38],[41,28],[38,15],[43,5]],
+            [[35,-5],[32,10],[31,32],[12,44],[2,41],[-12,40],[-26,33],[-34,19],[-18,12],[-5,12],[5,2],[5,-8],[15,-17]],
+            [[42,29],[55,40],[68,65],[72,110],[65,170],[50,142],[35,136],[22,114],[10,105],[1,103],[8,77],[22,68],[28,48]],
+            [[-12,131],[-15,145],[-28,153],[-38,145],[-34,115],[-21,114]]
+        ];
+
+        const attackVectors = [
+            { type: "DDoS / Flood", color: "#ef4444", badge: "bg-red-500/15 text-red-400 border-red-500/30 hover:bg-red-500/25" },
+            { type: "Brute Force SSH", color: "#ef4444", badge: "bg-red-500/15 text-red-400 border-red-500/30 hover:bg-red-500/25" },
+            { type: "Phishing", color: "#f59e0b", badge: "bg-amber-500/15 text-amber-400 border-amber-500/30 hover:bg-amber-500/25" },
+            { type: "Port Scan TCP", color: "#38bdf8", badge: "bg-cyber-500/15 text-cyber-400 border-cyber-500/30 hover:bg-cyber-500/25" }
+        ];
+
+        const BRAZIL_ROTATION = -1.78;
+        let globeRotation = BRAZIL_ROTATION;
+        let targetGlobeRotation = null;
+        let globeTiltX = 0.16;
+        let targetGlobeTiltX = null;
+        let globeZoom = 1.04;
+        let isGlobePaused = false;
+        let isDraggingGlobe = false;
+        let lastPointerX = 0;
+        let lastPointerY = 0;
+        let activeVectorFilter = "ALL";
+        let activeArcs = [];
+        let impactPopups = [];
+        let focusedEvent = null;
+        let selectedFeedCardEl = null;
+        let eventIdCounter = 0;
+        let totalEventsCount = 0;
+        const targetCounter = {};
+        const vectorCounter = {};
+
+        const canvas = document.getElementById("threat-globe-canvas");
+        const ctx = canvas.getContext("2d");
+
+        function resizeGlobeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = Math.max(1, rect.width * dpr);
+            canvas.height = Math.max(1, rect.height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        window.addEventListener("resize", resizeGlobeCanvas);
+        resizeGlobeCanvas();
+
+        function computeRotationForLon(lon) {
+            return Math.PI / 2 - (lon + 180) * (Math.PI / 180);
+        }
+
+        function shortestAngleDelta(from, to) {
+            let diff = (to - from) % (Math.PI * 2);
+            if (diff > Math.PI) diff -= Math.PI * 2;
+            if (diff < -Math.PI) diff += Math.PI * 2;
+            return diff;
+        }
+
+        function focusBrazilGlobe() {
+            focusedEvent = null;
+            if (selectedFeedCardEl) {
+                selectedFeedCardEl.classList.remove("border-cyber-500", "bg-dark-800/90");
+                selectedFeedCardEl.classList.add("border-slate-800/90", "bg-dark-950");
+                selectedFeedCardEl = null;
+            }
+            targetGlobeRotation = BRAZIL_ROTATION;
+            targetGlobeTiltX = 0.16;
+            globeZoom = 1.04;
+            showToast(i18n[currentLang].toastBrazil, "success");
+        }
+
+        function focusOnFeedEvent(evData, cardEl) {
+            let focusEnd = true;
+            if (focusedEvent && focusedEvent.id === evData.id) {
+                focusEnd = !focusedEvent.focusEnd;
+            }
+
+            focusedEvent = { ...evData, focusEnd };
+
+            if (selectedFeedCardEl && selectedFeedCardEl !== cardEl) {
+                selectedFeedCardEl.classList.remove("border-cyber-500", "bg-dark-800/90");
+                selectedFeedCardEl.classList.add("border-slate-800/90", "bg-dark-950");
+            }
+            cardEl.classList.remove("border-slate-800/90", "bg-dark-950");
+            cardEl.classList.add("border-cyber-500", "bg-dark-800/90");
+            selectedFeedCardEl = cardEl;
+
+            const targetCity = focusEnd ? evData.dst : evData.src;
+            targetGlobeRotation = computeRotationForLon(targetCity.lon);
+            targetGlobeTiltX = Math.max(-0.45, Math.min(0.45, targetCity.lat * (Math.PI / 180) * 0.65));
+        }
+
+        canvas.addEventListener("wheel", (e) => {
+            e.preventDefault();
+            globeZoom = Math.min(1.35, Math.max(0.85, globeZoom + (e.deltaY < 0 ? 0.05 : -0.05)));
+        }, { passive: false });
+
+        canvas.addEventListener("mousedown", (e) => {
+            isDraggingGlobe = true;
+            targetGlobeRotation = null;
+            targetGlobeTiltX = null;
+            lastPointerX = e.clientX;
+            lastPointerY = e.clientY;
+        });
+        window.addEventListener("mouseup", () => { isDraggingGlobe = false; });
+        window.addEventListener("mousemove", (e) => {
+            if (!isDraggingGlobe) return;
+            globeRotation += (e.clientX - lastPointerX) * 0.0055;
+            globeTiltX = Math.max(-0.55, Math.min(0.55, globeTiltX + (e.clientY - lastPointerY) * 0.004));
+            lastPointerX = e.clientX;
+            lastPointerY = e.clientY;
+        });
+
+        canvas.addEventListener("touchstart", (e) => {
+            if (e.touches.length === 1) {
+                isDraggingGlobe = true;
+                targetGlobeRotation = null;
+                targetGlobeTiltX = null;
+                lastPointerX = e.touches[0].clientX;
+                lastPointerY = e.touches[0].clientY;
+            }
+        }, { passive: true });
+        window.addEventListener("touchend", () => { isDraggingGlobe = false; });
+        canvas.addEventListener("touchmove", (e) => {
+            if (!isDraggingGlobe || e.touches.length !== 1) return;
+            globeRotation += (e.touches[0].clientX - lastPointerX) * 0.006;
+            globeTiltX = Math.max(-0.55, Math.min(0.55, globeTiltX + (e.touches[0].clientY - lastPointerY) * 0.004));
+            lastPointerX = e.touches[0].clientX;
+            lastPointerY = e.touches[0].clientY;
+        }, { passive: true });
+
+        function setVectorFilter(filter) {
+            activeVectorFilter = filter;
+            document.querySelectorAll(".vfilter-btn").forEach(btn => {
+                const isSelected = btn.dataset.vfilter === filter;
+                btn.className = isSelected
+                    ? "vfilter-btn px-3 py-2 rounded-xl bg-cyber-500 text-white text-xs font-semibold transition-colors"
+                    : "vfilter-btn px-3 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 border border-slate-700 text-slate-300 text-xs font-semibold transition-colors";
+            });
+        }
+
+        function project3D(lat, lon, radius, cx, cy, rotY, tiltX, altitude = 1) {
+            const r = radius * altitude;
+            const phi = (90 - lat) * (Math.PI / 180);
+            const theta = (lon + 180) * (Math.PI / 180) + rotY;
+
+            let x3d = -r * Math.sin(phi) * Math.cos(theta);
+            let y3d = r * Math.cos(phi);
+            let z3d = r * Math.sin(phi) * Math.sin(theta);
+
+            const cosT = Math.cos(tiltX);
+            const sinT = Math.sin(tiltX);
+            const yRot = y3d * cosT - z3d * sinT;
+            const zRot = y3d * sinT + z3d * cosT;
+
+            return {
+                x: cx + x3d,
+                y: cy - yRot,
+                z: zRot
+            };
+        }
+
+        function registerEventOnGlobe(customIp = null, customVectorName = null) {
+            const src = cities[Math.floor(Math.random() * cities.length)];
+            let dst = cities[Math.floor(Math.random() * cities.length)];
+            while (dst.name === src.name) {
+                dst = cities[Math.floor(Math.random() * cities.length)];
+            }
+
+            const vector = customVectorName
+                ? (attackVectors.find(v => v.type === customVectorName) || attackVectors[1])
+                : attackVectors[Math.floor(Math.random() * attackVectors.length)];
+
+            const ip = customIp || `${Math.floor(11 + Math.random() * 210)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(1 + Math.random() * 254)}`;
+
+            const id = ++eventIdCounter;
+            const evData = { id, src, dst, vector, ip };
+
+            activeArcs.push({
+                id,
+                src,
+                dst,
+                vector,
+                progress: 0,
+                speed: 0.0028 + Math.random() * 0.0014,
+                notifiedImpact: false
+            });
+
+            if (activeArcs.length > 6) activeArcs.shift();
+
+            totalEventsCount += 1;
+            targetCounter[dst.name] = (targetCounter[dst.name] || 0) + 1;
+            vectorCounter[vector.type] = (vectorCounter[vector.type] || 0) + 1;
+
+            document.getElementById("stat-total-events").innerText = totalEventsCount.toLocaleString(currentLang === "en" ? "en-US" : "pt-BR");
+
+            const topTarget = Object.entries(targetCounter).sort((a, b) => b[1] - a[1])[0];
+            if (topTarget) document.getElementById("stat-top-target").innerText = `${topTarget[0]} (${cities.find(c => c.name === topTarget[0])?.code || ""})`;
+
+            const topVector = Object.entries(vectorCounter).sort((a, b) => b[1] - a[1])[0];
+            if (topVector) document.getElementById("stat-top-vector").innerText = topVector[0];
+
+            const feed = document.getElementById("live-attack-feed");
+            const timeNow = new Date().toLocaleTimeString(currentLang === "en" ? "en-US" : "pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            const routeText = `${src.name} (${src.code}) → ${dst.name} (${dst.code})`;
+            const row = document.createElement("div");
+            row.className = "p-3 rounded-xl bg-dark-950 border border-slate-800/90 hover:border-slate-600 text-xs space-y-1 transition-all cursor-pointer";
+            row.onclick = () => focusOnFeedEvent(evData, row);
+
+            const badgeBtn = document.createElement("button");
+            badgeBtn.type = "button";
+            badgeBtn.className = `px-2 py-0.5 rounded border text-[10px] font-mono font-bold cursor-pointer transition-colors ${vector.badge}`;
+            badgeBtn.innerText = vector.type;
+            badgeBtn.onclick = (e) => {
+                e.stopPropagation();
+                openAttackModal(vector.type, routeText, ip);
+            };
+
+            const topBar = document.createElement("div");
+            topBar.className = "flex items-center justify-between gap-2";
+            const timeSpan = document.createElement("span");
+            timeSpan.className = "text-[10px] font-mono text-slate-500";
+            timeSpan.innerText = timeNow;
+            topBar.appendChild(badgeBtn);
+            topBar.appendChild(timeSpan);
+
+            const routeP = document.createElement("p");
+            routeP.className = "font-semibold text-slate-200";
+            routeP.innerText = routeText;
+
+            const ipP = document.createElement("p");
+            ipP.className = "text-[11px] font-mono text-slate-400";
+            ipP.innerText = `IP: ${ip}`;
+
+            row.appendChild(topBar);
+            row.appendChild(routeP);
+            row.appendChild(ipP);
+
+            feed.prepend(row);
+            while (feed.children.length > 7) {
+                const last = feed.lastChild;
+                if (last === selectedFeedCardEl) selectedFeedCardEl = null;
+                feed.removeChild(last);
+            }
+        }
+
+        function drawArcCurve(src, dst, color, radius, cx, cy, rotY, tiltX, isHighlighted, progress = null) {
+            const p1 = project3D(src.lat, src.lon, radius, cx, cy, rotY, tiltX);
+            const p2 = project3D(dst.lat, dst.lon, radius, cx, cy, rotY, tiltX);
+
+            const midLat = (src.lat + dst.lat) / 2;
+            const midLon = (src.lon + dst.lon) / 2;
+            const pMid = project3D(midLat, midLon, radius, cx, cy, rotY, tiltX, isHighlighted ? 1.38 : 1.32);
+
+            if (p1.z > -radius * 0.25 || p2.z > -radius * 0.25) {
+                ctx.save();
+                ctx.strokeStyle = isHighlighted ? color : color + "66";
+                ctx.lineWidth = isHighlighted ? 2.8 : 1.6;
+                if (isHighlighted) {
+                    ctx.shadowColor = color;
+                    ctx.shadowBlur = 10;
+                }
+                ctx.beginPath();
+                ctx.moveTo(p1.x, p1.y);
+                ctx.quadraticCurveTo(pMid.x, pMid.y, p2.x, p2.y);
+                ctx.stroke();
+
+                if (progress !== null) {
+                    const t = progress;
+                    const bx = (1 - t) * (1 - t) * p1.x + 2 * (1 - t) * t * pMid.x + t * t * p2.x;
+                    const by = (1 - t) * (1 - t) * p1.y + 2 * (1 - t) * t * pMid.y + t * t * p2.y;
+
+                    ctx.fillStyle = color;
+                    ctx.beginPath();
+                    ctx.arc(bx, by, isHighlighted ? 5.2 : 4.2, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (isHighlighted) {
+                    ctx.fillStyle = color;
+                    ctx.beginPath();
+                    ctx.arc(p1.x, p1.y, 4.5, 0, Math.PI * 2);
+                    ctx.arc(p2.x, p2.y, 5.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+
+        function drawGlobe() {
+            const width = canvas.parentElement.clientWidth;
+            const height = canvas.parentElement.clientHeight;
+            const cx = width / 2;
+            const cy = height / 2;
+            const radius = Math.min(width, height) * 0.43 * globeZoom;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const atmosphere = ctx.createRadialGradient(cx, cy, radius * 0.88, cx, cy, radius * 1.22);
+            atmosphere.addColorStop(0, "rgba(56, 189, 248, 0.22)");
+            atmosphere.addColorStop(0.55, "rgba(14, 165, 233, 0.08)");
+            atmosphere.addColorStop(1, "rgba(14, 165, 233, 0)");
+            ctx.fillStyle = atmosphere;
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius * 1.22, 0, Math.PI * 2);
+            ctx.fill();
+
+            const sphereGrad = ctx.createRadialGradient(
+                cx - radius * 0.35,
+                cy - radius * 0.35,
+                radius * 0.08,
+                cx,
+                cy,
+                radius
+            );
+            sphereGrad.addColorStop(0, "#15253a");
+            sphereGrad.addColorStop(0.55, "#0a1220");
+            sphereGrad.addColorStop(1, "#04070d");
+
+            ctx.fillStyle = sphereGrad;
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = "rgba(56, 189, 248, 0.42)";
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+
+            for (let lat = -60; lat <= 60; lat += 30) {
+                ctx.beginPath();
+                let started = false;
+                for (let lon = -180; lon <= 180; lon += 8) {
+                    const p = project3D(lat, lon, radius, cx, cy, globeRotation, globeTiltX);
+                    if (p.z > 0) {
+                        if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+                        else ctx.lineTo(p.x, p.y);
+                    } else {
+                        started = false;
+                    }
+                }
+                ctx.strokeStyle = "rgba(148, 163, 184, 0.11)";
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+
+            for (let lon = -150; lon <= 180; lon += 30) {
+                ctx.beginPath();
+                let started = false;
+                for (let lat = -75; lat <= 75; lat += 8) {
+                    const p = project3D(lat, lon, radius, cx, cy, globeRotation, globeTiltX);
+                    if (p.z > 0) {
+                        if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+                        else ctx.lineTo(p.x, p.y);
+                    } else {
+                        started = false;
+                    }
+                }
+                ctx.strokeStyle = "rgba(56, 189, 248, 0.08)";
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+
+            continents.forEach(poly => {
+                const projected = poly.map(([lat, lon]) => project3D(lat, lon, radius, cx, cy, globeRotation, globeTiltX));
+                const frontCount = projected.filter(p => p.z > 0).length;
+                if (frontCount >= 2) {
+                    ctx.beginPath();
+                    projected.forEach((p, idx) => {
+                        if (idx === 0) ctx.moveTo(p.x, p.y);
+                        else ctx.lineTo(p.x, p.y);
+                    });
+                    ctx.closePath();
+                    ctx.fillStyle = "rgba(16, 185, 129, 0.18)";
+                    ctx.strokeStyle = "rgba(52, 211, 153, 0.55)";
+                    ctx.lineWidth = 1.3;
+                    ctx.fill();
+                    ctx.stroke();
+                }
+            });
+
+            cities.forEach(city => {
+                const p = project3D(city.lat, city.lon, radius, cx, cy, globeRotation, globeTiltX);
+                if (p.z > 0) {
+                    ctx.fillStyle = city.code === "BR" ? "#34d399" : "#38bdf8";
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, city.code === "BR" ? 3.8 : 2.8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+
+            activeArcs.forEach(arc => {
+                const matchesFilter = activeVectorFilter === "ALL" || arc.vector.type === activeVectorFilter;
+                const isFocused = focusedEvent && focusedEvent.id === arc.id;
+                if (matchesFilter) {
+                    drawArcCurve(arc.src, arc.dst, arc.vector.color, radius, cx, cy, globeRotation, globeTiltX, isFocused, arc.progress);
+
+                    if (!arc.notifiedImpact && arc.progress >= 0.96) {
+                        arc.notifiedImpact = true;
+                        impactPopups.push({
+                            city: arc.dst,
+                            color: arc.vector.color,
+                            alpha: 1,
+                            offsetY: 0
+                        });
+                    }
+                }
+
+                if (!isGlobePaused) {
+                    arc.progress += arc.speed;
+                }
+            });
+
+            activeArcs = activeArcs.filter(a => a.progress < 1);
+
+            if (focusedEvent && !activeArcs.some(a => a.id === focusedEvent.id)) {
+                drawArcCurve(focusedEvent.src, focusedEvent.dst, focusedEvent.vector.color, radius, cx, cy, globeRotation, globeTiltX, true, null);
+            }
+
+            impactPopups.forEach(pop => {
+                const targetPos = project3D(pop.city.lat, pop.city.lon, radius, cx, cy, globeRotation, globeTiltX, 1.03);
+                if (targetPos.z > -radius * 0.2) {
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, pop.alpha);
+
+                    ctx.strokeStyle = pop.color;
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.arc(targetPos.x, targetPos.y, 6 + (1 - pop.alpha) * 14, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    const labelText = `${pop.city.country} • ${pop.city.name.toUpperCase()}`;
+                    ctx.font = "700 10.5px 'JetBrains Mono', monospace";
+                    const textWidth = ctx.measureText(labelText).width;
+                    const boxW = textWidth + 18;
+                    const boxH = 24;
+                    const boxX = targetPos.x - boxW / 2;
+                    const boxY = targetPos.y - 30 - pop.offsetY;
+
+                    ctx.fillStyle = "rgba(12, 16, 26, 0.65)";
+                    ctx.beginPath();
+                    ctx.roundRect(boxX, boxY, boxW, boxH, 7);
+                    ctx.fill();
+
+                    ctx.strokeStyle = "rgba(56, 189, 248, 0.5)";
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+
+                    ctx.fillStyle = "rgba(248, 250, 252, 0.95)";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText(labelText, targetPos.x, boxY + boxH / 2 + 0.5);
+                    ctx.restore();
+                }
+
+                if (!isGlobePaused) {
+                    pop.alpha -= 0.0028;
+                    pop.offsetY += 0.06;
+                }
+            });
+
+            impactPopups = impactPopups.filter(p => p.alpha > 0);
+
+            if (!isDraggingGlobe && targetGlobeRotation !== null) {
+                const delta = shortestAngleDelta(globeRotation, targetGlobeRotation);
+                if (Math.abs(delta) < 0.004) {
+                    globeRotation = targetGlobeRotation;
+                    targetGlobeRotation = null;
+                } else {
+                    globeRotation += delta * 0.07;
+                }
+            } else if (!isGlobePaused && !isDraggingGlobe && !focusedEvent) {
+                globeRotation += 0.00055;
+            }
+
+            if (!isDraggingGlobe && targetGlobeTiltX !== null) {
+                const tiltDelta = targetGlobeTiltX - globeTiltX;
+                if (Math.abs(tiltDelta) < 0.003) {
+                    globeTiltX = targetGlobeTiltX;
+                    targetGlobeTiltX = null;
+                } else {
+                    globeTiltX += tiltDelta * 0.07;
+                }
+            }
+
+            requestAnimationFrame(drawGlobe);
+        }
+
+        function toggleGlobeFlow() {
+            isGlobePaused = !isGlobePaused;
+            const icon = document.getElementById("globe-toggle-icon");
+            const label = document.getElementById("globe-toggle-label");
+            const t = i18n[currentLang];
+            icon.setAttribute("data-lucide", isGlobePaused ? "play" : "pause");
+            label.innerText = isGlobePaused ? t.btnResume : t.btnPause;
+            lucide.createIcons();
+        }
+
+        setInterval(() => {
+            if (!isGlobePaused) registerEventOnGlobe();
+        }, 4800);
+
+        /* ==========================================
+           2. ANALISADOR DE LOGS REAIS
+           ========================================== */
+        let lastLogReportText = "";
+
+        function loadSampleLogs() {
+            const sample = [
+                'Dec 07 18:10:01 web-srv sshd[4102]: Failed password for invalid user admin from 185.220.101.44 port 52110 ssh2',
+                'Dec 07 18:10:03 web-srv sshd[4105]: Failed password for root from 185.220.101.44 port 52114 ssh2',
+                'Dec 07 18:10:04 web-srv sshd[4108]: Failed password for root from 185.220.101.44 port 52119 ssh2',
+                'Dec 07 18:10:07 web-srv sshd[4111]: Failed password for user deploy from 185.220.101.44 port 52125 ssh2',
+                '91.134.12.88 - - [07/Dec/2026:18:11:02 -0300] "GET /wp-login.php HTTP/1.1" 404 162',
+                '91.134.12.88 - - [07/Dec/2026:18:11:03 -0300] "GET /produtos?id=1%20UNION%20SELECT%20user,pass%20FROM%20users HTTP/1.1" 403 210',
+                '45.33.32.156 - - [07/Dec/2026:18:12:15 -0300] "GET /../../etc/passwd HTTP/1.1" 400 180',
+                '200.147.35.10 - - [07/Dec/2026:18:12:40 -0300] "GET /index.html HTTP/1.1" 200 4512'
+            ].join("\n");
+            document.getElementById("raw-log-input").value = sample;
+            analyzeRawLogs();
+        }
+
+        function clearLogAnalyzer() {
+            document.getElementById("raw-log-input").value = "";
+            lastLogReportText = "";
+            document.getElementById("export-log-btn").disabled = true;
+            const t = i18n[currentLang];
+            document.getElementById("log-analysis-result").innerHTML = `
+                <div class="py-12 text-center space-y-2 my-auto">
+                    <div class="w-12 h-12 rounded-full bg-dark-800 mx-auto flex items-center justify-center text-slate-400">
+                        <i data-lucide="file-terminal" class="w-6 h-6"></i>
+                    </div>
+                    <p class="text-sm font-bold text-white">${t.logEmptyTitle}</p>
+                    <p class="text-xs text-slate-400 max-w-sm mx-auto">${t.logEmptyDesc}</p>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function analyzeRawLogs() {
+            const raw = document.getElementById("raw-log-input").value.trim();
+            if (!raw) {
+                showToast(currentLang === "en" ? "Paste at least one log line." : "Cole pelo menos uma linha de log para auditar.", "danger");
+                return;
+            }
+
+            const lines = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
+            const ipRegex = /\b(?:\d{1,3}\.){3}\d{1,3}\b/g;
+            const ipCounts = {};
+            const detections = [];
+
+            let failedAuthCount = 0;
+            let sqliCount = 0;
+            let traversalCount = 0;
+            let probeCount = 0;
+
+            lines.forEach((line, index) => {
+                const ips = line.match(ipRegex) || [];
+                ips.forEach(ip => {
+                    ipCounts[ip] = (ipCounts[ip] || 0) + 1;
+                });
+
+                if (/failed password|authentication failure|invalid user|401\b/i.test(line)) {
+                    failedAuthCount++;
+                    detections.push({ line: index + 1, type: "Auth Failure / Brute Force", severity: "HIGH", ip: ips[0] || "N/A" });
+                }
+                if (/union\s+select|or\s+1=1|sleep\(|benchmark\(|%20union%20/i.test(line)) {
+                    sqliCount++;
+                    detections.push({ line: index + 1, type: "SQL Injection", severity: "CRITICAL", ip: ips[0] || "N/A" });
+                }
+                if (/\.\.\/|\.\.\\|etc\/passwd|win\.ini/i.test(line)) {
+                    traversalCount++;
+                    detections.push({ line: index + 1, type: "Path Traversal / LFI", severity: "CRITICAL", ip: ips[0] || "N/A" });
+                }
+                if (/wp-login\.php|xmlrpc\.php|\.env|phpmyadmin/i.test(line)) {
+                    probeCount++;
+                    detections.push({ line: index + 1, type: "Sensitive Path Probe", severity: "MEDIUM", ip: ips[0] || "N/A" });
+                }
+            });
+
+            const sortedIps = Object.entries(ipCounts).sort((a, b) => b[1] - a[1]);
+
+            sortedIps.slice(0, 3).forEach(([ip]) => {
+                registerEventOnGlobe(ip, failedAuthCount > 0 ? "Brute Force SSH" : "Port Scan TCP");
+            });
+
+            const resultBox = document.getElementById("log-analysis-result");
+            resultBox.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+                        <span class="text-xs font-mono font-bold text-cyber-400">AUDIT • ${lines.length} LINE(S)</span>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold ${detections.length > 0 ? "bg-red-500/15 text-red-400 border border-red-500/30" : "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"}">
+                            ${detections.length} Alert(s)
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+                        <div class="p-2.5 rounded-xl bg-dark-950 border border-slate-800">
+                            <span class="text-[10px] text-slate-400 block">Auth</span>
+                            <span class="text-base font-extrabold font-mono text-amber-400">${failedAuthCount}</span>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-dark-950 border border-slate-800">
+                            <span class="text-[10px] text-slate-400 block">SQLi</span>
+                            <span class="text-base font-extrabold font-mono text-red-400">${sqliCount}</span>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-dark-950 border border-slate-800">
+                            <span class="text-[10px] text-slate-400 block">Traversal</span>
+                            <span class="text-base font-extrabold font-mono text-red-400">${traversalCount}</span>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-dark-950 border border-slate-800">
+                            <span class="text-[10px] text-slate-400 block">Probes</span>
+                            <span class="text-base font-extrabold font-mono text-cyber-400">${probeCount}</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <span class="text-xs font-bold text-white block">IPs</span>
+                        <div class="flex flex-wrap gap-2">
+                            ${sortedIps.length ? sortedIps.slice(0, 5).map(([ip, count]) => `
+                                <span class="px-2.5 py-1 rounded-lg bg-dark-950 border border-slate-700 font-mono text-xs text-slate-200">
+                                    ${ip} <strong class="text-cyber-400">(${count}x)</strong>
+                                </span>
+                            `).join("") : `<span class="text-xs text-slate-500">—</span>`}
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 max-h-[150px] overflow-y-auto pr-1">
+                        ${detections.length ? detections.map(d => `
+                            <div class="p-2.5 rounded-lg bg-dark-950 border border-slate-800 flex items-center justify-between gap-2 text-xs">
+                                <span class="text-slate-300"><strong class="font-mono text-slate-400">L${d.line}:</strong> ${d.type} (${d.ip})</span>
+                                <span class="font-mono text-[10px] font-bold ${d.severity === "CRITICAL" ? "text-red-400" : d.severity === "HIGH" ? "text-amber-400" : "text-cyber-400"}">${d.severity}</span>
+                            </div>
+                        `).join("") : `<p class="text-xs text-emerald-400">OK</p>`}
+                    </div>
+                </div>
+            `;
+
+            lastLogReportText = [
+                `PULSESEC - LOG AUDIT REPORT`,
+                `Date: ${new Date().toISOString()}`,
+                `Lines: ${lines.length} | Alerts: ${detections.length}`,
+                `Auth: ${failedAuthCount} | SQLi: ${sqliCount} | Traversal: ${traversalCount} | Probes: ${probeCount}`,
+                ``,
+                ...sortedIps.map(([ip, c]) => `${ip}: ${c}`),
+                ``,
+                ...detections.map(d => `[L${d.line}] [${d.severity}] ${d.type} - ${d.ip}`)
+            ].join("\n");
+
+            document.getElementById("export-log-btn").disabled = false;
+            showToast(currentLang === "en" ? "Logs audited!" : "Logs auditados com sucesso!", "success");
+        }
+
+        function exportLogReport() {
+            if (!lastLogReportText) return;
+            const blob = new Blob([lastLogReportText], { type: "text/plain;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `pulsesec-logs-${new Date().toISOString().slice(0, 10)}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        /* ==========================================
+           3. INSPETOR DE URL & PHISHING
+           ========================================== */
+        function loadSampleURL(url) {
+            document.getElementById("url-input").value = url;
+            analyzeURL();
+        }
+
+        function analyzeURL() {
+            const raw = document.getElementById("url-input").value.trim();
+            const card = document.getElementById("url-result-card");
+
+            if (!raw) {
+                showToast(currentLang === "en" ? "Paste a URL to inspect." : "Cole uma URL para analisar.", "danger");
+                return;
+            }
+
+            const normalized = /^https?:\/\//i.test(raw) ? raw : `http://${raw}`;
+            let parsed;
+            try {
+                parsed = new URL(normalized);
+            } catch {
+                showToast(currentLang === "en" ? "Invalid URL format." : "Formato de URL inválido.", "danger");
+                return;
+            }
+
+            let riskScore = 0;
+            const findings = [];
+
+            if (parsed.protocol === "http:") {
+                riskScore += 30;
+                findings.push({ level: "alto", text: "HTTP" });
+            } else {
+                findings.push({ level: "ok", text: "HTTPS" });
+            }
+
+            if (/^(\d{1,3}\.){3}\d{1,3}$/.test(parsed.hostname)) {
+                riskScore += 40;
+                findings.push({ level: "alto", text: "IPv4" });
+            }
+
+            if (raw.includes("@")) {
+                riskScore += 35;
+                findings.push({ level: "alto", text: "@" });
+            }
+
+            if (parsed.hostname.includes("xn--")) {
+                riskScore += 35;
+                findings.push({ level: "alto", text: "Punycode (xn--)" });
+            }
+
+            if (/^(bit\.ly|tinyurl\.com|t\.co|cutt\.ly|is\.gd|rb\.gy)$/i.test(parsed.hostname)) {
+                riskScore += 20;
+                findings.push({ level: "medio", text: "Shortener" });
+            }
+
+            const hostParts = parsed.hostname.split(".");
+            if (hostParts.length >= 4) {
+                riskScore += 20;
+                findings.push({ level: "medio", text: `Subdomains: ${hostParts.length - 2}` });
+            }
+
+            if (/\.(xyz|top|tk|ml|ga|cf|gq|click|work)$/i.test(parsed.hostname)) {
+                riskScore += 20;
+                findings.push({ level: "medio", text: "TLD" });
+            }
+
+            const triggerWords = ["urgente", "verificacao", "pix", "banco", "atualizacao", "login", "senha", "premio", "suporte", "urgent", "verify", "bank", "update", "password"];
+            const matchedTriggers = triggerWords.filter(w => raw.toLowerCase().includes(w));
+            if (matchedTriggers.length >= 2) {
+                riskScore += 25;
+                findings.push({ level: "alto", text: matchedTriggers.join(", ") });
+            }
+
+            riskScore = Math.min(100, riskScore);
+
+            let statusTitle = riskScore >= 60 ? "HIGH RISK" : riskScore >= 25 ? "MEDIUM RISK" : "LOW RISK";
+            let statusColor = riskScore >= 60
+                ? "text-red-400 border-red-500/30 bg-red-500/10"
+                : riskScore >= 25
+                ? "text-amber-400 border-amber-500/30 bg-amber-500/10"
+                : "text-emerald-400 border-emerald-500/30 bg-emerald-500/10";
+
+            card.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+                        <span class="px-3 py-1 rounded-full border text-xs font-bold ${statusColor}">${statusTitle}</span>
+                        <span class="font-mono text-sm font-extrabold text-white">${riskScore}/100</span>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-dark-950 border border-slate-800 font-mono text-xs text-slate-300 break-all">
+                        <strong class="text-cyber-400">${parsed.hostname}</strong>
+                    </div>
+
+                    <div class="space-y-2">
+                        ${findings.map(f => {
+                            const dot = f.level === "alto" ? "bg-red-500" : f.level === "medio" ? "bg-amber-400" : "bg-emerald-400";
+                            return `
+                                <div class="flex items-start gap-2.5 text-xs text-slate-300">
+                                    <span class="w-2 h-2 rounded-full ${dot} mt-1.5 shrink-0"></span>
+                                    <span>${f.text}</span>
+                                </div>
+                            `;
+                        }).join("")}
+                    </div>
+                </div>
+            `;
+        }
+
+        /* ==========================================
+           4. LABORATÓRIO DE SENHAS & HIGIENE DIGITAL
+           ========================================== */
+        function evaluatePassword(pwd) {
+            const bar = document.getElementById("pwd-strength-bar");
+            const strengthLabel = document.getElementById("pwd-strength-label");
+            const entropyLabel = document.getElementById("pwd-entropy-label");
+            const crackTimeEl = document.getElementById("pwd-crack-time");
+            const charsetEl = document.getElementById("pwd-charset-size");
+            const feedbackList = document.getElementById("pwd-feedback-list");
+
+            if (!pwd) {
+                bar.style.width = "0%";
+                strengthLabel.innerText = currentLang === "en" ? "Strength: Waiting" : "Força: Aguardando entrada";
+                entropyLabel.innerText = "0 bits";
+                crackTimeEl.innerText = "—";
+                charsetEl.innerText = "0";
+                feedbackList.innerHTML = "";
+                return;
+            }
+
+            let poolSize = 0;
+            if (/[a-z]/.test(pwd)) poolSize += 26;
+            if (/[A-Z]/.test(pwd)) poolSize += 26;
+            if (/[0-9]/.test(pwd)) poolSize += 10;
+            if (/[^a-zA-Z0-9]/.test(pwd)) poolSize += 32;
+
+            const entropy = Math.round(pwd.length * Math.log2(Math.max(1, poolSize)));
+            charsetEl.innerText = `${poolSize}`;
+            entropyLabel.innerText = `${entropy} bits`;
+
+            const combinations = Math.pow(poolSize, pwd.length);
+            const seconds = combinations / 1e10;
+
+            let crackText = "< 1s";
+            if (seconds >= 31536000 * 1e6) crackText = currentLang === "en" ? "Millions of years" : "Milhões de anos";
+            else if (seconds >= 31536000 * 100) crackText = `${Math.round(seconds / 31536000).toLocaleString()} ${currentLang === "en" ? "yrs" : "anos"}`;
+            else if (seconds >= 31536000) crackText = `${(seconds / 31536000).toFixed(1)} ${currentLang === "en" ? "yrs" : "anos"}`;
+            else if (seconds >= 86400) crackText = `${Math.round(seconds / 86400)} ${currentLang === "en" ? "days" : "dias"}`;
+            else if (seconds >= 3600) crackText = `${Math.round(seconds / 3600)}h`;
+            else if (seconds >= 60) crackText = `${Math.round(seconds / 60)}m`;
+            else if (seconds >= 1) crackText = `${Math.round(seconds)}s`;
+
+            crackTimeEl.innerText = crackText;
+
+            const pct = Math.min(100, Math.round((entropy / 100) * 100));
+            bar.style.width = `${pct}%`;
+
+            if (entropy < 40) {
+                bar.className = "h-full bg-red-500 transition-all duration-300";
+                strengthLabel.innerText = currentLang === "en" ? "Weak" : "Fraca";
+                strengthLabel.className = "text-red-400";
+            } else if (entropy < 65) {
+                bar.className = "h-full bg-amber-400 transition-all duration-300";
+                strengthLabel.innerText = currentLang === "en" ? "Moderate" : "Moderada";
+                strengthLabel.className = "text-amber-400";
+            } else {
+                bar.className = "h-full bg-emerald-400 transition-all duration-300";
+                strengthLabel.innerText = currentLang === "en" ? "Strong" : "Forte";
+                strengthLabel.className = "text-emerald-400";
+            }
+
+            const tips = [];
+            if (pwd.length < 12) tips.push(currentLang === "en" ? "Use 12+ characters." : "Use 12+ caracteres.");
+            if (!/[A-Z]/.test(pwd) || !/[a-z]/.test(pwd)) tips.push(currentLang === "en" ? "Mix upper & lower case." : "Misture maiúsculas e minúsculas.");
+            if (!/[0-9]/.test(pwd)) tips.push(currentLang === "en" ? "Add digits." : "Inclua números.");
+            if (!/[^a-zA-Z0-9]/.test(pwd)) tips.push(currentLang === "en" ? "Add symbols." : "Adicione símbolos.");
+
+            feedbackList.innerHTML = tips.length
+                ? tips.map(t => `<p class="flex items-center gap-2 text-amber-300"><i data-lucide="alert-triangle" class="w-3.5 h-3.5 shrink-0"></i> ${t}</p>`).join("")
+                : `<p class="flex items-center gap-2 text-emerald-400 font-semibold"><i data-lucide="check-circle-2" class="w-4 h-4"></i> OK</p>`;
+
+            lucide.createIcons();
+        }
+
+        function generateSecurePassword() {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*_-+=";
+            const array = new Uint32Array(16);
+            window.crypto.getRandomValues(array);
+            let generated = "";
+            for (let i = 0; i < array.length; i++) {
+                generated += chars[array[i] % chars.length];
+            }
+            const input = document.getElementById("pwd-test-input");
+            input.value = generated;
+            evaluatePassword(generated);
+        }
+
+        function generatePassphrase() {
+            const words = ["radar", "nuvem", "escudo", "chave", "fibra", "servidor", "pacote", "rede", "codigo", "pulso", "cifra", "borda", "kernel", "socket"];
+            const rand = new Uint32Array(4);
+            window.crypto.getRandomValues(rand);
+            const selected = [
+                words[rand[0] % words.length],
+                words[rand[1] % words.length],
+                String(10 + (rand[2] % 89)),
+                words[rand[3] % words.length].toUpperCase()
+            ];
+            const phrase = selected.join("-");
+            const input = document.getElementById("pwd-test-input");
+            input.value = phrase;
+            evaluatePassword(phrase);
+        }
+
+        function copyGeneratedPassword() {
+            const val = document.getElementById("pwd-test-input").value;
+            if (!val) return;
+            navigator.clipboard.writeText(val).then(() => {
+                showToast(i18n[currentLang].toastCopied, "success");
+            }).catch(() => {
+                showToast(i18n[currentLang].toastCopyErr, "danger");
+            });
+        }
+
+        const hygieneItemsByLang = {
+            pt: [
+                "Ativar autenticação em dois fatores (2FA por app autenticador)",
+                "Usar um gerenciador de senhas (nunca repetir senhas)",
+                "Manter sistema operacional e navegador atualizados",
+                "Conferir o remetente e domínio antes de abrir anexos",
+                "Fazer backups periódicos de arquivos importantes"
+            ],
+            en: [
+                "Enable two-factor authentication (2FA via authenticator app)",
+                "Use a password manager (never reuse passwords)",
+                "Keep OS and browser updated",
+                "Verify sender and domain before opening attachments",
+                "Run regular backups of critical files"
+            ]
+        };
+        let hygieneState = [true, true, false, false, false];
+
+        function loadHygieneState() {
+            try {
+                const saved = localStorage.getItem(HYGIENE_STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length === 5) {
+                        hygieneState = parsed;
+                    }
+                }
+            } catch {}
+        }
+
+        function renderHygieneChecklist() {
+            const items = hygieneItemsByLang[currentLang] || hygieneItemsByLang.pt;
+            const container = document.getElementById("hygiene-checklist");
+            const checkedCount = hygieneState.filter(Boolean).length;
+            document.getElementById("hygiene-score-badge").innerText = `${checkedCount}/${items.length}`;
+
+            container.innerHTML = items.map((item, idx) => `
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-dark-950 border ${hygieneState[idx] ? "border-emerald-500/40" : "border-slate-800"} cursor-pointer transition-colors">
+                    <input type="checkbox" ${hygieneState[idx] ? "checked" : ""} onchange="toggleHygieneItem(${idx})" class="mt-0.5 accent-emerald-500 w-4 h-4 rounded">
+                    <span class="text-xs ${hygieneState[idx] ? "text-white font-medium" : "text-slate-400"}">${item}</span>
+                </label>
+            `).join("");
+        }
+
+        function toggleHygieneItem(idx) {
+            hygieneState[idx] = !hygieneState[idx];
+            try {
+                localStorage.setItem(HYGIENE_STORAGE_KEY, JSON.stringify(hygieneState));
+            } catch {}
+            renderHygieneChecklist();
+        }
+
+        /* ==========================================
+           5. PLAYBOOKS DE RESPOSTA A INCIDENTES
+           ========================================== */
+        const socIncidentsByLang = {
+            pt: [
+                {
+                    id: "INC-101",
+                    severity: "CRÍTICO",
+                    badge: "bg-red-500/15 text-red-400 border-red-500/30",
+                    title: "Força Bruta SSH em Servidor Linux",
+                    summary: "Mais de 420 falhas de autenticação em 3 minutos vindas de um único IP externo.",
+                    rawLog: `Dec 07 18:12:04 srv-prod sshd[9412]: Failed password for invalid user admin from 185.220.101.44 port 51822 ssh2\nDec 07 18:12:05 srv-prod sshd[9415]: Failed password for root from 185.220.101.44 port 51829 ssh2\nDec 07 18:12:06 srv-prod sshd[9419]: Disconnected from authenticating user root 185.220.101.44 [preauth]`,
+                    diagnosis: "Bot automatizado testando credenciais padrão (root/admin) na porta 22 exposta.",
+                    mitigation: [
+                        "Bloquear o IP ofensivo no firewall (UFW/iptables) ou via Fail2Ban;",
+                        "Desabilitar login direto via root (PermitRootLogin no) e exigir chaves SSH;",
+                        "Restringir acesso administrativo via VPN."
+                    ]
+                },
+                {
+                    id: "INC-102",
+                    severity: "ALTO",
+                    badge: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+                    title: "Campanha de Phishing Corporativo",
+                    summary: "Colaborador reportou e-mail falso simulando redefinição de senha do portal interno.",
+                    rawLog: `Return-Path: <suporte@portal-empresa-auth.xyz>\nAuthentication-Results: spf=fail (sender IP 91.134.12.88) dkim=none dmarc=fail\nSubject: [URGENTE] Sua senha expira em 2 horas - Valide agora`,
+                    diagnosis: "Domínio recém-registrado tentando capturar credenciais corporativas por engenharia social.",
+                    mitigation: [
+                        "Bloquear o domínio remetente e a URL no gateway de e-mail e proxy/DNS;",
+                        "Verificar nos logs se algum usuário clicou ou submeteu senha;",
+                        "Forçar reset de senha e revogação de sessões para qualquer usuário afetado."
+                    ]
+                },
+                {
+                    id: "INC-103",
+                    severity: "MÉDIO",
+                    badge: "bg-cyber-500/15 text-cyber-400 border-cyber-500/30",
+                    title: "Varredura de Portas (Port Scan)",
+                    summary: "Múltiplas conexões SYN sequenciais em portas comuns (21, 22, 80, 443, 3389, 8080).",
+                    rawLog: `18:15:11.204 IP 45.33.32.156.49102 > 10.0.1.15.22: Flags [S], seq 104921\n18:15:11.209 IP 45.33.32.156.49103 > 10.0.1.15.3389: Flags [S], seq 104922\n18:15:11.214 IP 45.33.32.156.49104 > 10.0.1.15.8080: Flags [S], seq 104923`,
+                    diagnosis: "Reconhecimento ativo mapeando serviços abertos e possíveis versões desatualizadas.",
+                    mitigation: [
+                        "Fechar portas desnecessárias na borda e aplicar regra default-deny;",
+                        "Garantir que serviços administrativos (RDP/SSH/Painéis) não fiquem públicos;",
+                        "Monitorar se o IP evolui de reconhecimento para tentativa de exploração."
+                    ]
+                }
+            ],
+            en: [
+                {
+                    id: "INC-101",
+                    severity: "CRITICAL",
+                    badge: "bg-red-500/15 text-red-400 border-red-500/30",
+                    title: "SSH Brute Force on Linux Server",
+                    summary: "Over 420 failed auth attempts in 3 minutes from a single external IP.",
+                    rawLog: `Dec 07 18:12:04 srv-prod sshd[9412]: Failed password for invalid user admin from 185.220.101.44 port 51822 ssh2\nDec 07 18:12:05 srv-prod sshd[9415]: Failed password for root from 185.220.101.44 port 51829 ssh2\nDec 07 18:12:06 srv-prod sshd[9419]: Disconnected from authenticating user root 185.220.101.44 [preauth]`,
+                    diagnosis: "Automated bot testing default credentials (root/admin) on exposed port 22.",
+                    mitigation: [
+                        "Block the source IP at the firewall (UFW/iptables) or via Fail2Ban;",
+                        "Disable direct root login (PermitRootLogin no) and enforce SSH keys;",
+                        "Restrict administrative access behind a VPN."
+                    ]
+                },
+                {
+                    id: "INC-102",
+                    severity: "HIGH",
+                    badge: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+                    title: "Corporate Phishing Campaign",
+                    summary: "User reported a spoofed email mimicking an internal password reset.",
+                    rawLog: `Return-Path: <support@company-portal-auth.xyz>\nAuthentication-Results: spf=fail (sender IP 91.134.12.88) dkim=none dmarc=fail\nSubject: [URGENT] Your password expires in 2 hours - Verify now`,
+                    diagnosis: "Newly registered domain attempting to harvest credentials via urgency lures.",
+                    mitigation: [
+                        "Block sender domain and URL on email gateway and DNS/proxy;",
+                        "Check logs for clicks or credential submissions;",
+                        "Force password reset and revoke active sessions for impacted users."
+                    ]
+                },
+                {
+                    id: "INC-103",
+                    severity: "MEDIUM",
+                    badge: "bg-cyber-500/15 text-cyber-400 border-cyber-500/30",
+                    title: "TCP Port Scan",
+                    summary: "Sequential SYN probes across common ports (21, 22, 80, 443, 3389, 8080).",
+                    rawLog: `18:15:11.204 IP 45.33.32.156.49102 > 10.0.1.15.22: Flags [S], seq 104921\n18:15:11.209 IP 45.33.32.156.49103 > 10.0.1.15.3389: Flags [S], seq 104922\n18:15:11.214 IP 45.33.32.156.49104 > 10.0.1.15.8080: Flags [S], seq 104923`,
+                    diagnosis: "Active reconnaissance enumerating open services and versions.",
+                    mitigation: [
+                        "Close unneeded perimeter ports and enforce default-deny;",
+                        "Keep admin services (RDP/SSH/panels) off the public internet;",
+                        "Monitor if the source IP escalates to auth or exploit attempts."
+                    ]
+                }
+            ]
+        };
+
+        let selectedIncidentId = "INC-101";
+
+        function renderIncidents() {
+            const incidents = socIncidentsByLang[currentLang] || socIncidentsByLang.pt;
+            const list = document.getElementById("incident-selector-list");
+            list.innerHTML = incidents.map(inc => {
+                const active = inc.id === selectedIncidentId;
+                return `
+                    <button onclick="selectIncident('${inc.id}')" class="w-full text-left p-4 rounded-2xl border ${active ? "bg-dark-800 border-cyber-500" : "bg-dark-900 border-slate-800 hover:border-slate-700"} transition-all space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-xs font-bold text-slate-300">${inc.id}</span>
+                            <span class="px-2 py-0.5 rounded border text-[10px] font-mono font-bold ${inc.badge}">${inc.severity}</span>
+                        </div>
+                        <h3 class="text-sm font-bold text-white">${inc.title}</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">${inc.summary}</p>
+                    </button>
+                `;
+            }).join("");
+
+            const current = incidents.find(i => i.id === selectedIncidentId) || incidents[0];
+            const panel = document.getElementById("incident-detail-panel");
+            panel.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-800">
+                    <div>
+                        <span class="font-mono text-xs text-cyber-400 font-bold">${current.id}</span>
+                        <h3 class="text-xl font-extrabold text-white mt-0.5">${current.title}</h3>
+                    </div>
+                    <span class="px-3 py-1 rounded-full border text-xs font-mono font-bold ${current.badge}">${current.severity}</span>
+                </div>
+
+                <div class="space-y-2">
+                    <pre class="p-4 rounded-xl bg-dark-950 border border-slate-800 font-mono text-xs text-emerald-300 overflow-x-auto leading-relaxed">${current.rawLog}</pre>
+                </div>
+
+                <div class="p-4 rounded-xl bg-dark-950 border border-slate-800">
+                    <p class="text-xs text-slate-300 leading-relaxed">${current.diagnosis}</p>
+                </div>
+
+                <div class="space-y-2">
+                    <ul class="space-y-2">
+                        ${current.mitigation.map(step => `
+                            <li class="flex items-start gap-2.5 text-xs text-slate-300">
+                                <i data-lucide="shield-alert" class="w-4 h-4 text-cyber-400 shrink-0 mt-0.5"></i>
+                                <span>${step}</span>
+                            </li>
+                        `).join("")}
+                    </ul>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function selectIncident(id) {
+            selectedIncidentId = id;
+            renderIncidents();
+        }
+
+        function exportIncidentPlaybook() {
+            const incidents = socIncidentsByLang[currentLang] || socIncidentsByLang.pt;
+            const current = incidents.find(i => i.id === selectedIncidentId) || incidents[0];
+            const content = [
+                `PULSESEC - ${current.id} (${current.severity})`,
+                current.title,
+                `====================================================`,
+                current.rawLog,
+                ``,
+                current.diagnosis,
+                ``,
+                ...current.mitigation.map((m, idx) => `${idx + 1}. ${m}`)
+            ].join("\n");
+
+            const blob = new Blob([content], { type: "text/plain;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `pulsesec-playbook-${current.id.toLowerCase()}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Inicialização (padrão Português)
+        loadHygieneState();
+        for (let i = 0; i < 2; i++) registerEventOnGlobe();
+        drawGlobe();
+        setLanguage("pt");
+    </script>
+</body>
+</html>
