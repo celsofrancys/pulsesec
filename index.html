@@ -34,6 +34,15 @@
             }
         }
     </script>
+    <style>
+        html, body {
+            background-color: #06080d;
+        }
+        #threat-globe-canvas {
+            transform: translateZ(0);
+            backface-visibility: hidden;
+        }
+    </style>
 </head>
 <body class="bg-dark-950 text-zinc-100 font-sans antialiased selection:bg-cyber-500 selection:text-white">
 
@@ -43,9 +52,9 @@
     <!-- ==========================================
          ABA FLUTUANTE DE DETALHES DO ATAQUE
          ========================================== -->
-    <div id="attack-modal-backdrop" onclick="handleModalBackdropClick(event)" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm items-center justify-center p-4">
+    <div id="attack-modal-backdrop" onclick="handleModalBackdropClick(event)" class="fixed inset-0 z-50 hidden bg-black/80 items-center justify-center p-4">
         <div id="attack-modal-card" class="w-full max-w-xl rounded-2xl bg-dark-900 border border-slate-700 shadow-2xl overflow-hidden">
-            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-dark-950/70">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-dark-950/80">
                 <div class="flex items-center gap-2.5">
                     <span id="modal-attack-badge" class="px-2.5 py-1 rounded border text-xs font-mono font-bold"></span>
                     <span class="text-[11px] font-mono text-slate-400">THREAT INTEL BRIEFING</span>
@@ -86,7 +95,7 @@
                 </div>
             </div>
 
-            <div class="px-6 py-3.5 border-t border-slate-800 bg-dark-950/60 flex items-center justify-end gap-2">
+            <div class="px-6 py-3.5 border-t border-slate-800 bg-dark-950/70 flex items-center justify-end gap-2">
                 <button id="modal-close-btn" onclick="closeAttackModal()" class="px-4 py-2 rounded-xl bg-cyber-500 hover:bg-cyber-600 text-white text-xs font-bold transition-colors">
                     Entendido
                 </button>
@@ -97,7 +106,7 @@
     <!-- ==========================================
          1. NAVBAR
          ========================================== -->
-    <header class="sticky top-0 z-40 bg-dark-950/85 backdrop-blur-md border-b border-slate-800/80">
+    <header class="sticky top-0 z-40 bg-dark-950/95 border-b border-slate-800/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
             <a href="#" class="flex items-center gap-3 group shrink-0">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyber-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-cyber-500/20 group-hover:scale-105 transition-transform">
@@ -109,16 +118,16 @@
                 </div>
             </a>
 
-            <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+            <nav class="hidden lg:flex items-center gap-5 text-sm font-medium text-slate-300">
                 <a href="#threat-map" data-i18n="navMap" class="hover:text-cyber-400 transition-colors">Mapa Global</a>
                 <a href="#log-analyzer" data-i18n="navLogs" class="hover:text-cyber-400 transition-colors">Analisador de Logs</a>
                 <a href="#url-inspector" data-i18n="navUrl" class="hover:text-cyber-400 transition-colors">Inspetor de URL</a>
+                <a href="#email-inspector" data-i18n="navEmail" class="hover:text-cyber-400 transition-colors">Cabeçalhos E-mail</a>
                 <a href="#password-lab" data-i18n="navPwd" class="hover:text-cyber-400 transition-colors">Senhas & Higiene</a>
                 <a href="#soc-playbooks" data-i18n="navPlaybooks" class="hover:text-cyber-400 transition-colors">Playbooks</a>
             </nav>
 
             <div class="flex items-center gap-2.5 shrink-0">
-                <!-- Seletor de Idioma PT / EN (padrão PT) -->
                 <div class="inline-flex items-center rounded-xl bg-dark-800 border border-slate-700 p-0.5 text-xs font-mono font-bold">
                     <button id="lang-btn-pt" onclick="setLanguage('pt')" class="px-2.5 py-1 rounded-lg bg-cyber-500 text-white transition-colors">
                         PT
@@ -140,8 +149,6 @@
          2. HERO + GLOBO 3D INTERATIVO
          ========================================== -->
     <section id="threat-map" class="relative overflow-hidden border-b border-slate-800/80 bg-gradient-to-b from-dark-900 via-dark-950 to-dark-950">
-        <div class="absolute top-10 left-1/2 -translate-x-1/2 w-[740px] h-[340px] bg-cyber-500/10 blur-[135px] rounded-full pointer-events-none"></div>
-
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 relative z-10">
             <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
                 <div class="space-y-3 max-w-2xl">
@@ -153,11 +160,10 @@
                         Visibilidade, análise de logs e resposta rápida a ameaças.
                     </h1>
                     <p data-i18n="heroDesc" class="text-sm sm:text-base text-slate-400 leading-relaxed">
-                        Acompanhe o radar global 3D focado no Brasil, audite arquivos de log reais em busca de ataques, inspecione links suspeitos e valide a segurança das suas credenciais em um só painel.
+                        Acompanhe o radar global 3D com dezenas de cidades no Brasil, EUA e mundo, vetores de ataque variados, auditoria de logs com regras de bloqueio e playbooks operacionais de resposta a incidentes.
                     </p>
                 </div>
 
-                <!-- Filtros de Vetor e Controle do Globo -->
                 <div class="flex flex-wrap items-center gap-2">
                     <button onclick="setVectorFilter('ALL')" data-vfilter="ALL" data-i18n="filterAll" class="vfilter-btn px-3 py-2 rounded-xl bg-cyber-500 text-white text-xs font-semibold transition-colors">
                         Todos
@@ -171,6 +177,9 @@
                     <button onclick="setVectorFilter('Phishing')" data-vfilter="Phishing" class="vfilter-btn px-3 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 border border-slate-700 text-slate-300 text-xs font-semibold transition-colors">
                         Phishing
                     </button>
+                    <button onclick="setVectorFilter('Ransomware C2')" data-vfilter="Ransomware C2" class="vfilter-btn px-3 py-2 rounded-xl bg-dark-800 hover:bg-dark-700 border border-slate-700 text-slate-300 text-xs font-semibold transition-colors">
+                        Ransomware C2
+                    </button>
                     <button onclick="focusBrazilGlobe()" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-xs font-semibold flex items-center gap-1.5 transition-colors">
                         <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-400"></i>
                         <span data-i18n="btnBrazil">Brasil</span>
@@ -182,46 +191,41 @@
                 </div>
             </div>
 
-            <!-- Grid Globo + Feed Lateral -->
             <div class="grid lg:grid-cols-12 gap-6 items-stretch">
-                <!-- Canvas do Globo 3D -->
-                <div class="lg:col-span-8 rounded-2xl bg-dark-900/90 border border-slate-800 p-4 sm:p-6 relative flex flex-col justify-between shadow-2xl overflow-hidden">
+                <div class="lg:col-span-8 rounded-2xl bg-dark-900 border border-slate-800 p-4 sm:p-6 relative flex flex-col justify-between shadow-2xl overflow-hidden">
                     <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 z-10">
                         <span data-i18n="globeHint" class="font-mono flex items-center gap-1.5">
                             <i data-lucide="globe" class="w-4 h-4 text-cyber-400"></i>
                             Arraste para girar 3D • Role para zoom • Ritmo Lento
                         </span>
                         <div class="flex items-center gap-3 font-mono text-[11px]">
-                            <span class="flex items-center gap-1 text-red-400"><span class="w-2 h-2 rounded-full bg-red-500"></span> DDoS / Brute Force</span>
-                            <span class="flex items-center gap-1 text-amber-400"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Phishing</span>
-                            <span class="flex items-center gap-1 text-cyber-400"><span class="w-2 h-2 rounded-full bg-cyber-400"></span> Port Scan</span>
+                            <span class="flex items-center gap-1 text-red-400"><span class="w-2 h-2 rounded-full bg-red-500"></span> DDoS / Brute / C2</span>
+                            <span class="flex items-center gap-1 text-amber-400"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Phishing / Creds</span>
+                            <span class="flex items-center gap-1 text-cyber-400"><span class="w-2 h-2 rounded-full bg-cyber-400"></span> Scan / SQLi / RCE</span>
                         </div>
                     </div>
 
-                    <!-- Área do Canvas -->
                     <div class="relative w-full h-[390px] sm:h-[460px] flex items-center justify-center my-2">
                         <canvas id="threat-globe-canvas" class="w-full h-full cursor-grab active:cursor-grabbing touch-none"></canvas>
                     </div>
 
-                    <!-- Contadores inferiores -->
                     <div class="grid grid-cols-3 gap-3 pt-4 border-t border-slate-800/80 z-10">
-                        <div class="p-3 rounded-xl bg-dark-950/80 border border-slate-800/80">
+                        <div class="p-3 rounded-xl bg-dark-950/90 border border-slate-800/80">
                             <span data-i18n="statEvents" class="text-[11px] text-slate-400 block">Eventos Detectados</span>
                             <span id="stat-total-events" class="text-lg sm:text-xl font-extrabold font-mono text-white">0</span>
                         </div>
-                        <div class="p-3 rounded-xl bg-dark-950/80 border border-slate-800/80">
+                        <div class="p-3 rounded-xl bg-dark-950/90 border border-slate-800/80">
                             <span data-i18n="statTarget" class="text-[11px] text-slate-400 block">Destino Mais Visado</span>
-                            <span id="stat-top-target" class="text-sm sm:text-base font-extrabold font-mono text-cyber-400 truncate block">São Paulo (BR)</span>
+                            <span id="stat-top-target" class="text-sm sm:text-base font-extrabold font-mono text-cyber-400 truncate block">—</span>
                         </div>
-                        <div class="p-3 rounded-xl bg-dark-950/80 border border-slate-800/80">
+                        <div class="p-3 rounded-xl bg-dark-950/90 border border-slate-800/80">
                             <span data-i18n="statVector" class="text-[11px] text-slate-400 block">Vetor Principal</span>
-                            <span id="stat-top-vector" class="text-sm sm:text-base font-extrabold font-mono text-amber-400 truncate block">Brute Force SSH</span>
+                            <span id="stat-top-vector" class="text-sm sm:text-base font-extrabold font-mono text-amber-400 truncate block">—</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Feed de Eventos em Tempo Real -->
-                <div class="lg:col-span-4 rounded-2xl bg-dark-900/90 border border-slate-800 p-5 flex flex-col justify-between shadow-2xl">
+                <div class="lg:col-span-4 rounded-2xl bg-dark-900 border border-slate-800 p-5 flex flex-col justify-between shadow-2xl">
                     <div>
                         <div class="flex items-center justify-between pb-3 border-b border-slate-800">
                             <div class="flex items-center gap-2">
@@ -245,15 +249,15 @@
     </section>
 
     <!-- ==========================================
-         3. ANALISADOR DE LOGS REAIS (BLUE TEAM / SOC)
+         3. ANALISADOR DE LOGS REAIS + REGRAS DE FIREWALL
          ========================================== -->
     <section id="log-analyzer" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-b border-slate-800/80">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div class="max-w-3xl">
-                <span data-i18n="logSub" class="text-xs font-mono font-bold text-red-400 uppercase tracking-wider">Módulo 01 • Auditoria e Detecção de Anomalias</span>
+                <span data-i18n="logSub" class="text-xs font-mono font-bold text-red-400 uppercase tracking-wider">Módulo 01 • Auditoria e Resposta Automática</span>
                 <h2 data-i18n="logTitle" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Analisador de Logs (SSH, Web & Firewall)</h2>
                 <p data-i18n="logDesc" class="text-sm text-slate-400 mt-2">
-                    Cole linhas de log reais do seu servidor, roteador ou aplicação. O motor extrai endereços IP, identifica tentativas de força bruta, SQL Injection, Path Traversal e projeta os alertas no mapa.
+                    Cole linhas de log reais do seu servidor ou aplicação. O motor extrai IPs ofensores, detecta força bruta, SQL Injection e Path Traversal, projeta alertas no mapa e gera comandos de bloqueio para UFW/iptables.
                 </p>
             </div>
             <button onclick="exportLogReport()" id="export-log-btn" disabled class="px-4 py-2.5 rounded-xl bg-dark-800 hover:bg-dark-700 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-700 text-xs font-semibold text-white flex items-center gap-2 self-start sm:self-auto transition-colors">
@@ -295,7 +299,7 @@
                         <i data-lucide="file-terminal" class="w-6 h-6"></i>
                     </div>
                     <p data-i18n="logEmptyTitle" class="text-sm font-bold text-white">Nenhum log processado ainda</p>
-                    <p data-i18n="logEmptyDesc" class="text-xs text-slate-400 max-w-sm mx-auto">Cole seus logs ao lado ou clique em "Carregar amostra de log" para identificar IPs ofensores e assinaturas de ataque.</p>
+                    <p data-i18n="logEmptyDesc" class="text-xs text-slate-400 max-w-sm mx-auto">Cole seus logs ao lado ou clique em "Carregar amostra de log" para identificar IPs ofensores e gerar comandos de bloqueio.</p>
                 </div>
             </div>
         </div>
@@ -373,11 +377,73 @@
     </section>
 
     <!-- ==========================================
-         5. LABORATÓRIO DE SENHAS & HIGIENE DIGITAL
+         5. INSPETOR DE CABEÇALHOS DE E-MAIL (SPF / DKIM / DMARC)
+         ========================================== -->
+    <section id="email-inspector" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-b border-slate-800/80">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div class="max-w-3xl">
+                <span data-i18n="emailSub" class="text-xs font-mono font-bold text-purple-400 uppercase tracking-wider">Módulo 03 • Triagem SOC N1 & Anti-Spoofing</span>
+                <h2 data-i18n="emailTitle" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Inspetor de Cabeçalhos de E-mail (SPF / DKIM / DMARC)</h2>
+                <p data-i18n="emailDesc" class="text-sm text-slate-400 mt-2">
+                    Cole os cabeçalhos técnicos (Raw Headers) de um e-mail suspeito para auditar divergência entre From e Return-Path, IP remetente, saltos Received e autenticação SPF, DKIM e DMARC.
+                </p>
+            </div>
+            <button onclick="exportEmailReport()" id="export-email-btn" disabled class="px-4 py-2.5 rounded-xl bg-dark-800 hover:bg-dark-700 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-700 text-xs font-semibold text-white flex items-center gap-2 self-start sm:self-auto transition-colors">
+                <i data-lucide="download" class="w-4 h-4 text-cyber-400"></i>
+                <span data-i18n="btnExportTxt">Exportar Relatório (.TXT)</span>
+            </button>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-6 rounded-2xl bg-dark-900 border border-slate-800 p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <label for="raw-email-input" data-i18n="emailLabel" class="text-xs font-semibold text-slate-300">Cole os cabeçalhos do e-mail abaixo</label>
+                    <div class="flex items-center gap-3">
+                        <button onclick="loadSampleEmail('spoof')" data-i18n="emailSampleSpoof" class="text-xs font-mono text-red-400 hover:underline">
+                            Exemplo Spoofing
+                        </button>
+                        <button onclick="loadSampleEmail('legit')" data-i18n="emailSampleLegit" class="text-xs font-mono text-emerald-400 hover:underline">
+                            Exemplo Legítimo
+                        </button>
+                    </div>
+                </div>
+
+                <textarea 
+                    id="raw-email-input" 
+                    rows="9"
+                    placeholder="Cole aqui o cabeçalho completo (From, Return-Path, Authentication-Results, Received)..."
+                    class="w-full p-4 rounded-xl bg-dark-950 border border-slate-700 font-mono text-xs text-purple-200 placeholder:text-slate-600 focus:outline-none focus:border-purple-500 leading-relaxed"
+                ></textarea>
+
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <button onclick="clearEmailInspector()" data-i18n="btnClear" class="px-4 py-2.5 rounded-xl bg-dark-800 hover:bg-dark-700 text-xs font-semibold text-slate-300 transition-colors">
+                        Limpar
+                    </button>
+                    <button onclick="analyzeEmailHeaders()" class="px-6 py-2.5 rounded-xl bg-cyber-500 hover:bg-cyber-600 text-white text-xs font-bold transition-colors flex items-center gap-2 shadow-lg shadow-cyber-500/20">
+                        <i data-lucide="mail-search" class="w-4 h-4"></i>
+                        <span data-i18n="emailAuditBtn">Inspecionar Cabeçalhos</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="lg:col-span-6 rounded-2xl bg-dark-900 border border-slate-800 p-6 min-h-[340px] flex flex-col justify-between" id="email-analysis-result">
+                <div class="py-12 text-center space-y-2 my-auto">
+                    <div class="w-12 h-12 rounded-full bg-dark-800 mx-auto flex items-center justify-center text-slate-400">
+                        <i data-lucide="mail-warning" class="w-6 h-6"></i>
+                    </div>
+                    <p data-i18n="emailEmptyTitle" class="text-sm font-bold text-white">Nenhum cabeçalho analisado ainda</p>
+                    <p data-i18n="emailEmptyDesc" class="text-xs text-slate-400 max-w-sm mx-auto">Cole os cabeçalhos ao lado ou clique em "Exemplo Spoofing" para verificar SPF, DKIM, DMARC e domínio real.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         6. LABORATÓRIO DE SENHAS & HIGIENE DIGITAL
          ========================================== -->
     <section id="password-lab" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-b border-slate-800/80">
         <div class="max-w-3xl mb-8">
-            <span data-i18n="pwdSub" class="text-xs font-mono font-bold text-emerald-400 uppercase tracking-wider">Módulo 03 • Criptografia & Autenticação</span>
+            <span data-i18n="pwdSub" class="text-xs font-mono font-bold text-emerald-400 uppercase tracking-wider">Módulo 04 • Criptografia & Autenticação</span>
             <h2 data-i18n="pwdTitle" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Laboratório de Senhas & Higiene Digital</h2>
             <p data-i18n="pwdDesc" class="text-sm text-slate-400 mt-2">
                 Avalie a entropia em bits localmente no seu navegador ou gere senhas aleatórias e passphrases memoráveis usando Web Crypto API.
@@ -457,14 +523,14 @@
     </section>
 
     <!-- ==========================================
-         6. PLAYBOOKS DE RESPOSTA A INCIDENTES
+         7. PLAYBOOKS DE RESPOSTA A INCIDENTES (TURBINADO)
          ========================================== -->
     <section id="soc-playbooks" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div>
-                <span data-i18n="pbSub" class="text-xs font-mono font-bold text-amber-400 uppercase tracking-wider">Módulo 04 • Procedimentos Operacionais</span>
+                <span data-i18n="pbSub" class="text-xs font-mono font-bold text-amber-400 uppercase tracking-wider">Módulo 05 • Procedimentos Operacionais & Checklist</span>
                 <h2 data-i18n="pbTitle" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Playbooks de Resposta a Incidentes</h2>
-                <p data-i18n="pbDesc" class="text-sm text-slate-400 mt-2">Selecione um cenário de ocorrência para consultar a evidência técnica, o diagnóstico e as medidas de contenção.</p>
+                <p data-i18n="pbDesc" class="text-sm text-slate-400 mt-2">Selecione um cenário para consultar evidência, diagnóstico, comandos operacionais e marcar as etapas executadas no checklist.</p>
             </div>
             <button onclick="exportIncidentPlaybook()" class="px-4 py-2.5 rounded-xl bg-dark-800 hover:bg-dark-700 border border-slate-700 text-xs font-semibold text-white flex items-center gap-2 self-start sm:self-auto transition-colors">
                 <i data-lucide="download" class="w-4 h-4 text-cyber-400"></i>
@@ -490,6 +556,7 @@
 
     <script>
         const HYGIENE_STORAGE_KEY = "pulsesec_hygiene_v1";
+        const PLAYBOOK_PROGRESS_KEY = "pulsesec_playbook_progress_v1";
         let currentLang = "pt";
 
         const i18n = {
@@ -498,12 +565,13 @@
                 navMap: "Mapa Global",
                 navLogs: "Analisador de Logs",
                 navUrl: "Inspetor de URL",
+                navEmail: "Cabeçalhos E-mail",
                 navPwd: "Senhas & Higiene",
                 navPlaybooks: "Playbooks",
                 statusOnline: "MONITORAMENTO ONLINE",
                 heroBadge: "CENTRAL DE TELEMETRIA E DEFESA CIBERNÉTICA",
                 heroTitle: "Visibilidade, análise de logs e resposta rápida a ameaças.",
-                heroDesc: "Acompanhe o radar global 3D focado no Brasil, audite arquivos de log reais em busca de ataques, inspecione links suspeitos e valide a segurança das suas credenciais em um só painel.",
+                heroDesc: "Acompanhe o radar global 3D com dezenas de cidades no Brasil, EUA e mundo, vetores de ataque variados, auditoria de logs com regras de bloqueio e playbooks operacionais de resposta a incidentes.",
                 filterAll: "Todos",
                 btnBrazil: "Brasil",
                 btnPause: "Pausar",
@@ -516,9 +584,9 @@
                 feedHint: "Clique na linha para focar no globo; clique no nome do ataque para ver detalhes.",
                 feedFooter: "Integração com Analisador de Logs",
                 feedSendLog: "Enviar log →",
-                logSub: "Módulo 01 • Auditoria e Detecção de Anomalias",
+                logSub: "Módulo 01 • Auditoria e Resposta Automática",
                 logTitle: "Analisador de Logs (SSH, Web & Firewall)",
-                logDesc: "Cole linhas de log reais do seu servidor, roteador ou aplicação. O motor extrai endereços IP, identifica tentativas de força bruta, SQL Injection, Path Traversal e projeta os alertas no mapa.",
+                logDesc: "Cole linhas de log reais do seu servidor ou aplicação. O motor extrai IPs ofensores, detecta força bruta, SQL Injection e Path Traversal, projeta alertas no mapa e gera comandos de bloqueio para UFW/iptables.",
                 btnExportTxt: "Exportar Relatório (.TXT)",
                 logLabel: "Cole os logs brutos abaixo",
                 logSampleBtn: "Carregar amostra de log",
@@ -526,7 +594,7 @@
                 btnClear: "Limpar",
                 logAuditBtn: "Processar e Auditar Logs",
                 logEmptyTitle: "Nenhum log processado ainda",
-                logEmptyDesc: 'Cole seus logs ao lado ou clique em "Carregar amostra de log" para identificar IPs ofensores e assinaturas de ataque.',
+                logEmptyDesc: 'Cole seus logs ao lado ou clique em "Carregar amostra de log" para identificar IPs ofensores e gerar comandos de bloqueio.',
                 urlSub: "Módulo 02 • Prevenção contra Engenharia Social",
                 urlTitle: "Inspetor de Links & Phishing",
                 urlDesc: "Cole uma URL suspeita para analisar indicadores técnicos como protocolo inseguro, uso de IP direto, encurtadores, punycode (homógrafos), excesso de subdomínios e palavras-gatilho.",
@@ -546,7 +614,16 @@
                 `,
                 urlEmptyTitle: "Aguardando URL para inspeção",
                 urlEmptyDesc: "Cole um link acima ou clique em um dos exemplos ao lado para gerar o relatório técnico de risco.",
-                pwdSub: "Módulo 03 • Criptografia & Autenticação",
+                emailSub: "Módulo 03 • Triagem SOC N1 & Anti-Spoofing",
+                emailTitle: "Inspetor de Cabeçalhos de E-mail (SPF / DKIM / DMARC)",
+                emailDesc: "Cole os cabeçalhos técnicos (Raw Headers) de um e-mail suspeito para auditar divergência entre From e Return-Path, IP remetente, saltos Received e autenticação SPF, DKIM e DMARC.",
+                emailLabel: "Cole os cabeçalhos do e-mail abaixo",
+                emailSampleSpoof: "Exemplo Spoofing",
+                emailSampleLegit: "Exemplo Legítimo",
+                emailAuditBtn: "Inspecionar Cabeçalhos",
+                emailEmptyTitle: "Nenhum cabeçalho analisado ainda",
+                emailEmptyDesc: 'Cole os cabeçalhos ao lado ou clique em "Exemplo Spoofing" para verificar SPF, DKIM, DMARC e domínio real.',
+                pwdSub: "Módulo 04 • Criptografia & Autenticação",
                 pwdTitle: "Laboratório de Senhas & Higiene Digital",
                 pwdDesc: "Avalie a entropia em bits localmente no seu navegador ou gere senhas aleatórias e passphrases memoráveis usando Web Crypto API.",
                 pwdLabel: "Digite ou gere uma credencial para testar",
@@ -559,9 +636,9 @@
                 pwdPoolLabel: "Conjunto de Caracteres (Pool)",
                 hygieneTitle: "Checklist de Higiene Digital",
                 hygieneDesc: "Progresso salvo automaticamente no seu navegador:",
-                pbSub: "Módulo 04 • Procedimentos Operacionais",
+                pbSub: "Módulo 05 • Procedimentos Operacionais & Checklist",
                 pbTitle: "Playbooks de Resposta a Incidentes",
-                pbDesc: "Selecione um cenário de ocorrência para consultar a evidência técnica, o diagnóstico e as medidas de contenção.",
+                pbDesc: "Selecione um cenário para consultar evidência, diagnóstico, comandos operacionais e marcar as etapas executadas no checklist.",
                 btnExportPb: "Exportar Playbook (.TXT)",
                 footerDev: "Desenvolvido por",
                 modalHow: "Como esse ataque funciona",
@@ -569,7 +646,7 @@
                 modalMitigation: "Como mitigar / responder",
                 modalClose: "Entendido",
                 toastBrazil: "Globo 3D girando para o Brasil.",
-                toastCopied: "Credencial copiada para a área de transferência!",
+                toastCopied: "Copiado para a área de transferência!",
                 toastCopyErr: "Não foi possível copiar automaticamente."
             },
             en: {
@@ -577,12 +654,13 @@
                 navMap: "Global Map",
                 navLogs: "Log Analyzer",
                 navUrl: "URL Inspector",
+                navEmail: "Email Headers",
                 navPwd: "Passwords & Hygiene",
                 navPlaybooks: "Playbooks",
                 statusOnline: "MONITORING ONLINE",
                 heroBadge: "TELEMETRY & CYBER DEFENSE HUB",
                 heroTitle: "Visibility, log analysis, and rapid threat response.",
-                heroDesc: "Track the 3D global radar focused on Brazil, audit real log files for attacks, inspect suspicious links, and validate credential strength in one place.",
+                heroDesc: "Track the 3D global radar across dozens of cities in Brazil, the US, and worldwide, diverse attack vectors, log auditing with firewall rules, and operational incident response playbooks.",
                 filterAll: "All",
                 btnBrazil: "Brazil",
                 btnPause: "Pause",
@@ -595,9 +673,9 @@
                 feedHint: "Click the row to focus on the globe; click the attack name for details.",
                 feedFooter: "Log Analyzer Integration",
                 feedSendLog: "Send log →",
-                logSub: "Module 01 • Auditing & Anomaly Detection",
+                logSub: "Module 01 • Auditing & Automated Mitigation",
                 logTitle: "Log Analyzer (SSH, Web & Firewall)",
-                logDesc: "Paste real log lines from your server, router, or app. The engine extracts IPs, flags brute force, SQL Injection, Path Traversal, and plots alerts on the map.",
+                logDesc: "Paste real log lines from your server or app. The engine extracts offending IPs, flags brute force, SQL Injection, and Path Traversal, plots alerts on the map, and generates UFW/iptables block commands.",
                 btnExportTxt: "Export Report (.TXT)",
                 logLabel: "Paste raw logs below",
                 logSampleBtn: "Load sample log",
@@ -605,7 +683,7 @@
                 btnClear: "Clear",
                 logAuditBtn: "Process & Audit Logs",
                 logEmptyTitle: "No logs processed yet",
-                logEmptyDesc: 'Paste your logs on the left or click "Load sample log" to spot offending IPs and attack signatures.',
+                logEmptyDesc: 'Paste your logs on the left or click "Load sample log" to spot offending IPs and generate block commands.',
                 urlSub: "Module 02 • Social Engineering Defense",
                 urlTitle: "Link & Phishing Inspector",
                 urlDesc: "Paste a suspicious URL to inspect technical signals such as plain HTTP, raw IPs, shorteners, Punycode (homographs), extra subdomains, and lure keywords.",
@@ -625,7 +703,16 @@
                 `,
                 urlEmptyTitle: "Waiting for URL to inspect",
                 urlEmptyDesc: "Paste a link above or click one of the examples on the left to generate a risk report.",
-                pwdSub: "Module 03 • Cryptography & Authentication",
+                emailSub: "Module 03 • SOC Tier-1 Triage & Anti-Spoofing",
+                emailTitle: "Email Header Inspector (SPF / DKIM / DMARC)",
+                emailDesc: "Paste raw email headers from a suspicious message to audit From vs Return-Path mismatch, source IP, Received hops, and SPF, DKIM, and DMARC status.",
+                emailLabel: "Paste raw email headers below",
+                emailSampleSpoof: "Spoofing Sample",
+                emailSampleLegit: "Legitimate Sample",
+                emailAuditBtn: "Inspect Headers",
+                emailEmptyTitle: "No email headers analyzed yet",
+                emailEmptyDesc: 'Paste headers on the left or click "Spoofing Sample" to check SPF, DKIM, DMARC, and sender alignment.',
+                pwdSub: "Module 04 • Cryptography & Authentication",
                 pwdTitle: "Password Lab & Digital Hygiene",
                 pwdDesc: "Estimate bit entropy locally in your browser or generate random passwords and memorable passphrases using Web Crypto API.",
                 pwdLabel: "Type or generate a credential to test",
@@ -638,9 +725,9 @@
                 pwdPoolLabel: "Character Set (Pool)",
                 hygieneTitle: "Digital Hygiene Checklist",
                 hygieneDesc: "Progress saved automatically in your browser:",
-                pbSub: "Module 04 • Operational Runbooks",
+                pbSub: "Module 05 • Operational Runbooks & Checklist",
                 pbTitle: "Incident Response Playbooks",
-                pbDesc: "Select an incident scenario to review log evidence, diagnosis, and containment steps.",
+                pbDesc: "Select a scenario to inspect log evidence, diagnosis, operational commands, and check off completed response steps.",
                 btnExportPb: "Export Playbook (.TXT)",
                 footerDev: "Developed by",
                 modalHow: "How this attack works",
@@ -648,10 +735,19 @@
                 modalMitigation: "How to mitigate / respond",
                 modalClose: "Got it",
                 toastBrazil: "3D globe rotating to Brazil.",
-                toastCopied: "Credential copied to clipboard!",
+                toastCopied: "Copied to clipboard!",
                 toastCopyErr: "Could not copy automatically."
             }
         };
+
+        function copyTextToClipboard(text) {
+            if (!text) return;
+            navigator.clipboard.writeText(text).then(() => {
+                showToast(i18n[currentLang].toastCopied, "success");
+            }).catch(() => {
+                showToast(i18n[currentLang].toastCopyErr, "danger");
+            });
+        }
 
         function setLanguage(lang) {
             currentLang = lang === "en" ? "en" : "pt";
@@ -710,116 +806,284 @@
             pt: {
                 "DDoS / Flood": {
                     title: "Ataque DDoS / Flood (Negação de Serviço Distribuída)",
-                    how: "Múltiplas máquinas ou bots enviam um volume massivo de requisições ou pacotes (UDP, SYN, HTTP) simultaneamente contra um alvo para esgotar banda, conexões ou capacidade de processamento, tornando o serviço lento ou indisponível.",
+                    how: "Múltiplas máquinas ou bots enviam um volume massivo de requisições ou pacotes (UDP, SYN, HTTP) simultaneamente contra um alvo para esgotar banda, conexões ou capacidade de processamento.",
                     signs: [
-                        "Pico repentino de tráfego ou conexões vindas de dezenas/centenas de IPs distintos;",
-                        "Latência alta, timeouts HTTP (502/503/504) ou saturação do link/firewall;",
+                        "Pico repentino de tráfego ou conexões vindas de múltiplos IPs/ASNs;",
+                        "Latência elevada, timeouts HTTP (502/503/504) ou saturação de link/firewall;",
                         "Repetição de requisições idênticas ou sessões TCP incompletas (SYN flood)."
                     ],
                     mitigation: [
-                        "Ativar proteção de borda / CDN / mitigação anti-DDoS e rate limiting;",
-                        "Filtrar padrões anômalos no firewall e aplicar SYN cookies / bloqueio de subnets abusivas;",
-                        "Isolar serviços críticos e manter planos de contingência com o provedor/ISP."
+                        "Ativar proteção de borda / CDN / anti-DDoS e rate limiting;",
+                        "Filtrar padrões anômalos no firewall e aplicar SYN cookies ou bloqueio de subnets abusivas;",
+                        "Isolar serviços críticos e acionar contingência com o provedor/ISP."
                     ]
                 },
                 "Brute Force SSH": {
                     title: "Força Bruta SSH (Tentativa Automatizada de Credenciais)",
-                    how: "Scripts automatizados testam sistematicamente combinações de usuários comuns (como root, admin, ubuntu) e senhas ou chaves na porta SSH (geralmente TCP 22) até encontrar uma credencial válida.",
+                    how: "Scripts automatizados testam sistematicamente combinações de usuários comuns (root, admin, ubuntu, deploy) e senhas ou chaves na porta SSH (TCP 22).",
                     signs: [
-                        "Sequência rápida de mensagens 'Failed password' ou 'Invalid user' em /var/log/auth.log;",
-                        "Múltiplas conexões de curta duração vindas do mesmo IP ou faixa de rede;",
-                        "Aumento de falhas de autenticação fora do horário habitual de administração."
+                        "Sequência rápida de 'Failed password' ou 'Invalid user' em /var/log/auth.log;",
+                        "Múltiplas tentativas curtas de login vindas do mesmo IP ou faixa;",
+                        "Aumento de falhas de autenticação fora do horário administrativo."
                     ],
                     mitigation: [
-                        "Usar autenticação apenas por chave SSH (desativando PermitRootLogin e PasswordAuthentication);",
+                        "Exigir autenticação por chave SSH e desativar PermitRootLogin / PasswordAuthentication;",
                         "Configurar Fail2Ban ou firewall para bloquear IPs com falhas repetidas;",
                         "Restringir o acesso SSH via VPN ou lista de IPs confiáveis."
                     ]
                 },
                 "Phishing": {
                     title: "Phishing (Engenharia Social e Roubo de Credenciais)",
-                    how: "O atacante se passa por uma marca, instituição financeira, suporte ou colega confiável via e-mail, mensagem ou link falso para induzir a vítima a revelar senhas, códigos 2FA, dados de cartão ou executar arquivos maliciosos.",
+                    how: "O atacante se passa por uma marca, banco, suporte ou colega confiável via e-mail, mensagem ou link falso para capturar credenciais, códigos 2FA ou dados sensíveis.",
                     signs: [
-                        "Senso de urgência extrema ('sua conta será bloqueada em 2 horas', 'PIX pendente');",
-                        "Domínio parecido com o oficial, uso de Punycode (xn--), encadeamento de URLs ou falhas de SPF/DKIM/DMARC;",
-                        "Páginas de login pedindo credenciais fora do domínio oficial ou solicitando códigos inesperados."
+                        "Senso de urgência extrema ('bloqueio de conta', 'PIX pendente', 'redefinição imediata');",
+                        "Domínio similar, Punycode (xn--), encadeamento de URLs ou falhas de SPF/DKIM/DMARC;",
+                        "Páginas de login fora do domínio oficial ou solicitando códigos inesperados."
                     ],
                     mitigation: [
-                        "Nunca clicar em links urgentes sem conferir o domínio real; acessar o serviço diretamente pelo navegador/app oficial;",
-                        "Usar 2FA resistente a phishing (FIDO2/Passkeys ou app autenticador) e gerenciador de senhas;",
-                        "Reportar o link/remetente ao SOC e forçar troca de senha caso haja exposição."
+                        "Não clicar em links urgentes sem verificar o domínio real; acessar pelo site/app oficial;",
+                        "Adotar 2FA resistente a phishing (FIDO2/Passkeys ou autenticador) e gerenciador de senhas;",
+                        "Reportar ao SOC e revogar sessões/trocar senha se houver exposição."
                     ]
                 },
                 "Port Scan TCP": {
                     title: "Varredura de Portas TCP (Reconhecimento de Rede)",
-                    how: "Uma ferramenta envia pacotes (como SYN, FIN ou ACK) para várias portas de um host ou rede para descobrir quais serviços estão abertos, filtrados ou fechados antes de planejar uma exploração.",
+                    how: "Uma ferramenta envia pacotes (SYN, FIN, ACK ou connect) para várias portas de um host ou rede para mapear serviços abertos, filtrados ou fechados.",
                     signs: [
-                        "Conexões em sequência rápida em portas variadas (21, 22, 80, 443, 3389, 8080) vindas de um mesmo IP;",
-                        "Pacotes SYN sem conclusão de handshake ou rejeições (RST) em portas fechadas;",
-                        "Logs de firewall registrando varreduras periódicas na borda da rede."
+                        "Conexões rápidas em portas variadas (21, 22, 80, 443, 3389, 8080) de um mesmo IP;",
+                        "Pacotes SYN sem conclusão de handshake ou respostas RST em portas fechadas;",
+                        "Logs de firewall registrando varreduras periódicas no perímetro."
                     ],
                     mitigation: [
-                        "Manter apenas as portas estritamente necessárias expostas (política default-deny);",
-                        "Ocultar painéis administrativos e serviços internos da internet pública;",
-                        "Monitorar se o IP de scan avança para tentativas de login ou exploração de vulnerabilidades."
+                        "Manter apenas portas estritamente necessárias abertas (política default-deny);",
+                        "Remover painéis administrativos e serviços internos da internet pública;",
+                        "Monitorar se o IP de scan avança para brute force ou exploração."
+                    ]
+                },
+                "SQL Injection": {
+                    title: "SQL Injection (Injeção de Consultas SQL)",
+                    how: "Entradas não higienizadas em parâmetros de URL, formulários ou APIs são concatenadas diretamente em comandos SQL, permitindo ler, alterar ou extrair dados do banco.",
+                    signs: [
+                        "Parâmetros contendo ' UNION SELECT ', ' OR 1=1 ', SLEEP(), BENCHMARK() ou aspas/comentários SQL;",
+                        "Erros de sintaxe SQL expostos em respostas HTTP ou códigos 403/500 em rotas com parâmetros;",
+                        "Consultas anômalas acessando tabelas sensíveis como users, tokens ou logs."
+                    ],
+                    mitigation: [
+                        "Usar consultas parametrizadas (Prepared Statements / Bind Variables) em toda a aplicação;",
+                        "Aplicar princípio do menor privilégio no usuário de conexão do banco de dados;",
+                        "Validar entradas no backend e monitorar com WAF."
+                    ]
+                },
+                "Ransomware C2": {
+                    title: "Ransomware Command & Control (Beaconing C2)",
+                    how: "Um processo ou malware interno estabelece comunicação periódica (beaconing) com um servidor externo de Command & Control para receber instruções, baixar módulos ou exfiltrar chaves.",
+                    signs: [
+                        "Conexões de saída periódicas (ex.: a cada poucos segundos/minutos) para IPs ou domínios desconhecidos;",
+                        "Tráfego TLS/HTTPS para domínios recém-criados ou com certificados anômalos;",
+                        "Execução suspeita de scripts/binários seguida de picos de leitura/criptografia de arquivos."
+                    ],
+                    mitigation: [
+                        "Isolar imediatamente o host comprometido da rede (VLAN / firewall);",
+                        "Bloquear IPs, domínios e hashes de C2 no firewall, proxy e EDR;",
+                        "Validar integridade de backups offline/imutáveis e iniciar resposta a incidentes."
+                    ]
+                },
+                "Credential Stuffing": {
+                    title: "Credential Stuffing (Reuso Automatizado de Credenciais Vazadas)",
+                    how: "Ferramentas automatizadas testam em larga escala pares de usuário/e-mail e senha vazados em outros serviços contra aplicações web, APIs ou portais de login.",
+                    signs: [
+                        "Alto volume de logins (200 ou 401/403) vindos de vários IPs residenciais/VPN com user-agents variados;",
+                        "Pico de tentativas em endpoints /login, /api/auth ou redefinição de senha;",
+                        "Acessos bem-sucedidos seguidos de alteração de e-mail, 2FA ou dados financeiros."
+                    ],
+                    mitigation: [
+                        "Exigir MFA/2FA em todas as contas críticas e bloquear logins anômalos;",
+                        "Aplicar rate limiting, CAPTCHA/detecção de bots e bloqueio de credenciais conhecidas;",
+                        "Orientar usuários a nunca reutilizar senhas entre serviços."
+                    ]
+                },
+                "Web Shell / RCE": {
+                    title: "Web Shell / Remote Code Execution (Execução Remota de Código)",
+                    how: "Falhas de upload irrestrito, deserialização ou injeção de comandos permitem ao atacante executar comandos do sistema operacional diretamente no servidor web.",
+                    signs: [
+                        "Requisições com cmd=, exec=, system=, bash -c, powershell ou whoami em parâmetros web;",
+                        "Arquivos .php/.jsp/.aspx novos ou alterados em diretórios de upload ou estáticos;",
+                        "Processo do servidor web (nginx/apache/php-fpm) gerando shell ou conexões externas."
+                    ],
+                    mitigation: [
+                        "Remover arquivos suspeitos, desativar execução de scripts em pastas de upload e corrigir a falha;",
+                        "Rodar serviços web com usuário sem privilégios administrativos e isolado;",
+                        "Auditar acessos, variáveis de ambiente e credenciais do servidor."
+                    ]
+                },
+                "DNS Tunneling / Exfil": {
+                    title: "DNS Tunneling / Exfiltração via DNS",
+                    how: "Dados ou canais de comando são codificados dentro de consultas DNS (como subdomínios longos em registros TXT, A ou CNAME) para contornar bloqueios HTTP/HTTPS.",
+                    signs: [
+                        "Consultas DNS com subdomínios muito longos ou com alta entropia (ex.: base64/hex) para um mesmo domínio;",
+                        "Volume anormalmente alto de requisições DNS de um único host interno;",
+                        "Respostas TXT extensas ou fora do padrão operacional."
+                    ],
+                    mitigation: [
+                        "Direcionar todo o tráfego DNS interno para resolvedores corporativos controlados (bloquear DNS externo direto);",
+                        "Monitorar consultas DNS com anomalias de tamanho, frequência e entropia;",
+                        "Investigar o endpoint que origina as consultas para identificar processo ou malware."
+                    ]
+                },
+                "RDP Brute Force": {
+                    title: "Força Bruta RDP (Acesso Remoto Windows TCP/3389)",
+                    how: "Tentativas automatizadas visam serviços de Área de Trabalho Remota (RDP, geralmente na porta 3389) expostos diretamente à internet.",
+                    signs: [
+                        "Eventos repetidos de falha de logon (ex.: Event ID 4625 no Windows) originados de IPs externos;",
+                        "Tentativas de conexão RDP em horários fora do expediente;",
+                        "Exposição direta da porta 3389 sem VPN ou gateway seguro."
+                    ],
+                    mitigation: [
+                        "Nunca expor a porta 3389 diretamente na internet; exigir VPN ou bastion host;",
+                        "Habilitar NLA (Network Level Authentication), políticas de bloqueio de conta e MFA;",
+                        "Bloquear IPs ofensores no firewall e auditar sessões ativas."
                     ]
                 }
             },
             en: {
                 "DDoS / Flood": {
                     title: "DDoS / Flood Attack (Distributed Denial of Service)",
-                    how: "Multiple hosts or bots send a massive volume of requests or packets (UDP, SYN, HTTP) at once against a target to exhaust bandwidth, connection tables, or compute capacity, making the service slow or unavailable.",
+                    how: "Multiple bots or hosts send a massive volume of requests or packets (UDP, SYN, HTTP) simultaneously against a target to exhaust bandwidth, connection tables, or compute capacity.",
                     signs: [
-                        "Sudden traffic or connection spike from dozens or hundreds of distinct IPs;",
+                        "Sudden spike in traffic or connections from many distinct IPs/ASNs;",
                         "High latency, HTTP timeouts (502/503/504), or link/firewall saturation;",
                         "Repeated identical requests or half-open TCP sessions (SYN flood)."
                     ],
                     mitigation: [
                         "Enable edge protection / CDN / anti-DDoS mitigation and rate limiting;",
                         "Filter anomalous traffic at the firewall and enable SYN cookies or block abusive subnets;",
-                        "Isolate critical services and keep contingency plans with your ISP/upstream."
+                        "Isolate critical services and coordinate contingency with your ISP/upstream."
                     ]
                 },
                 "Brute Force SSH": {
                     title: "SSH Brute Force (Automated Credential Guessing)",
-                    how: "Automated scripts systematically test combinations of common usernames (such as root, admin, ubuntu) and passwords or keys on the SSH port (usually TCP 22) until finding valid credentials.",
+                    how: "Automated scripts systematically test common usernames (root, admin, ubuntu, deploy) and passwords or keys on SSH (TCP 22).",
                     signs: [
                         "Rapid sequence of 'Failed password' or 'Invalid user' entries in /var/log/auth.log;",
-                        "Multiple short-lived connections from the same IP or subnet;",
+                        "Multiple short-lived login attempts from the same IP or subnet;",
                         "Spike in authentication failures outside normal admin hours."
                     ],
                     mitigation: [
-                        "Use SSH key authentication only (disable PermitRootLogin and PasswordAuthentication);",
-                        "Configure Fail2Ban or firewall rules to block IPs with repeated failures;",
-                        "Restrict SSH access via VPN or an allowlisted IP range."
+                        "Enforce SSH key authentication and disable PermitRootLogin / PasswordAuthentication;",
+                        "Configure Fail2Ban or firewall rules to block repeat offenders;",
+                        "Restrict SSH behind a VPN or an allowlisted IP range."
                     ]
                 },
                 "Phishing": {
                     title: "Phishing (Social Engineering & Credential Theft)",
-                    how: "An attacker impersonates a trusted brand, bank, support desk, or colleague via email, message, or fake link to trick the victim into disclosing passwords, 2FA codes, card data, or running malware.",
+                    how: "An attacker impersonates a trusted brand, bank, support desk, or colleague via email, message, or fake link to harvest credentials, 2FA codes, or sensitive data.",
                     signs: [
-                        "High urgency ('account suspended in 2 hours', 'pending transfer');",
+                        "High urgency ('account locked', 'pending payment', 'immediate verification');",
                         "Lookalike domains, Punycode (xn--), chained URLs, or SPF/DKIM/DMARC failures;",
-                        "Login pages asking for credentials off the real domain or unexpected verification codes."
+                        "Login pages off the official domain or asking for unexpected codes."
                     ],
                     mitigation: [
-                        "Never click urgent links without checking the real domain; open the official site or app directly;",
+                        "Never click urgent links without checking the real domain; open the official site/app directly;",
                         "Use phishing-resistant 2FA (FIDO2/Passkeys or authenticator app) and a password manager;",
-                        "Report the link/sender to the SOC and rotate passwords if exposed."
+                        "Report to the SOC and revoke sessions/rotate passwords if exposed."
                     ]
                 },
                 "Port Scan TCP": {
                     title: "TCP Port Scan (Network Reconnaissance)",
-                    how: "A scanner sends packets (such as SYN, FIN, or ACK) across multiple ports on a host or network to map which services are open, filtered, or closed before attempting exploitation.",
+                    how: "A scanner sends packets (SYN, FIN, ACK, or connect) across multiple ports on a host or network to map open, filtered, or closed services.",
                     signs: [
-                        "Rapid sequential connections across varied ports (21, 22, 80, 443, 3389, 8080) from a single IP;",
-                        "Incomplete SYN handshakes or RST rejections on closed ports;",
-                        "Firewall logs recording periodic sweeps at the network perimeter."
+                        "Rapid sequential connections across varied ports (21, 22, 80, 443, 3389, 8080) from one IP;",
+                        "SYN probes without handshake completion or RST responses on closed ports;",
+                        "Firewall logs recording periodic sweeps at the perimeter."
                     ],
                     mitigation: [
                         "Keep only strictly required ports exposed (default-deny policy);",
                         "Keep admin panels and internal services off the public internet;",
-                        "Watch whether the scanning IP escalates to login attempts or exploit probes."
+                        "Monitor if the scanning IP escalates to brute force or exploitation."
+                    ]
+                },
+                "SQL Injection": {
+                    title: "SQL Injection (Database Query Injection)",
+                    how: "Unsanitized inputs in URL parameters, forms, or APIs are concatenated into SQL queries, allowing attackers to read, modify, or exfiltrate database records.",
+                    signs: [
+                        "Parameters containing ' UNION SELECT ', ' OR 1=1 ', SLEEP(), BENCHMARK(), or SQL syntax markers;",
+                        "Database error messages in HTTP responses or 403/500 spikes on parameterized routes;",
+                        "Anomalous queries hitting sensitive tables like users, tokens, or audit logs."
+                    ],
+                    mitigation: [
+                        "Use parameterized queries (Prepared Statements / Bind Variables) everywhere;",
+                        "Apply least privilege to the database application account;",
+                        "Validate inputs server-side and monitor with a WAF."
+                    ]
+                },
+                "Ransomware C2": {
+                    title: "Ransomware Command & Control (C2 Beaconing)",
+                    how: "Malware or an unauthorized process establishes periodic outbound connections (beaconing) to an external Command & Control server for instructions, payloads, or key exchange.",
+                    signs: [
+                        "Periodic outbound connections (every few seconds/minutes) to unknown IPs or domains;",
+                        "TLS/HTTPS traffic to newly registered domains or anomalous certificates;",
+                        "Suspicious script/binary execution followed by spikes in file reads or encryption."
+                    ],
+                    mitigation: [
+                        "Isolate the suspected host from the network immediately (VLAN / firewall);",
+                        "Block C2 IPs, domains, and hashes at firewall, proxy, and EDR;",
+                        "Verify offline/immutable backups and follow incident response runbooks."
+                    ]
+                },
+                "Credential Stuffing": {
+                    title: "Credential Stuffing (Automated Leaked Credential Replay)",
+                    how: "Automated tools test leaked username/email and password pairs from other breaches at scale against web apps, APIs, or login portals.",
+                    signs: [
+                        "High login volume (200 or 401/403) across diverse residential/VPN IPs and user-agents;",
+                        "Spike in requests to /login, /api/auth, or password reset endpoints;",
+                        "Successful logins followed by email, 2FA, or financial changes."
+                    ],
+                    mitigation: [
+                        "Require MFA/2FA on critical accounts and flag anomalous logins;",
+                        "Apply rate limiting, bot protection, and breached-password checks;",
+                        "Educate users never to reuse passwords across services."
+                    ]
+                },
+                "Web Shell / RCE": {
+                    title: "Web Shell / Remote Code Execution",
+                    how: "Unrestricted file upload, deserialization, or command injection flaws allow an attacker to execute OS commands directly on the web server.",
+                    signs: [
+                        "Requests containing cmd=, exec=, system=, bash -c, powershell, or whoami in web parameters;",
+                        "New or modified .php/.jsp/.aspx files inside upload or static directories;",
+                        "Web server process (nginx/apache/php-fpm) spawning shells or outbound connections."
+                    ],
+                    mitigation: [
+                        "Remove suspicious files, block script execution in upload paths, and patch the vulnerability;",
+                        "Run web services under a non-privileged, isolated account;",
+                        "Audit access logs, environment variables, and server credentials."
+                    ]
+                },
+                "DNS Tunneling / Exfil": {
+                    title: "DNS Tunneling / Exfiltration Over DNS",
+                    how: "Data or C2 channels are encoded inside DNS queries (such as long base64/hex subdomains in TXT, A, or CNAME lookups) to bypass HTTP/HTTPS controls.",
+                    signs: [
+                        "DNS queries with unusually long or high-entropy subdomains targeting a single domain;",
+                        "Abnormally high DNS query volume from a single internal host;",
+                        "Oversized TXT responses or unusual DNS record patterns."
+                    ],
+                    mitigation: [
+                        "Force internal DNS traffic through controlled corporate resolvers (block external DNS);",
+                        "Monitor DNS queries for length, frequency, and entropy anomalies;",
+                        "Investigate the originating endpoint to identify the responsible process."
+                    ]
+                },
+                "RDP Brute Force": {
+                    title: "RDP Brute Force (Windows Remote Desktop TCP/3389)",
+                    how: "Automated login attempts target Remote Desktop (RDP, typically TCP 3389) services exposed directly to the public internet.",
+                    signs: [
+                        "Repeated logon failures (such as Windows Event ID 4625) from external IPs;",
+                        "RDP connection attempts outside business hours;",
+                        "Port 3389 directly exposed without a VPN or secure gateway."
+                    ],
+                    mitigation: [
+                        "Never expose port 3389 directly to the internet; require a VPN or bastion host;",
+                        "Enable NLA (Network Level Authentication), account lockout policies, and MFA;",
+                        "Block offending IPs at the firewall and audit active sessions."
                     ]
                 }
             }
@@ -871,23 +1135,56 @@
         });
 
         /* ==========================================
-           1. GLOBO 3D INTERATIVO + FOCO EM EVENTO
+           1. GLOBO 3D INTERATIVO + DIVERSIDADE DE CIDADES & ATAQUES
            ========================================== */
         const cities = [
+            // Brasil
             { name: "São Paulo", country: "BRASIL", code: "BR", lat: -23.55, lon: -46.63 },
             { name: "São Luís", country: "BRASIL", code: "BR", lat: -2.53, lon: -44.30 },
             { name: "Rio de Janeiro", country: "BRASIL", code: "BR", lat: -22.90, lon: -43.17 },
+            { name: "Brasília", country: "BRASIL", code: "BR", lat: -15.79, lon: -47.88 },
+            { name: "Recife", country: "BRASIL", code: "BR", lat: -8.05, lon: -34.88 },
+            { name: "Fortaleza", country: "BRASIL", code: "BR", lat: -3.72, lon: -38.54 },
+            { name: "Curitiba", country: "BRASIL", code: "BR", lat: -25.43, lon: -49.27 },
+            { name: "Porto Alegre", country: "BRASIL", code: "BR", lat: -30.03, lon: -51.23 },
+            { name: "Belo Horizonte", country: "BRASIL", code: "BR", lat: -19.92, lon: -43.94 },
+            { name: "Salvador", country: "BRASIL", code: "BR", lat: -12.97, lon: -38.50 },
+            { name: "Manaus", country: "BRASIL", code: "BR", lat: -3.12, lon: -60.02 },
+
+            // Estados Unidos
             { name: "Nova York", country: "EUA", code: "US", lat: 40.71, lon: -74.00 },
             { name: "Ashburn", country: "EUA", code: "US", lat: 39.04, lon: -77.48 },
+            { name: "Miami", country: "EUA", code: "US", lat: 25.76, lon: -80.19 },
+            { name: "Los Angeles", country: "EUA", code: "US", lat: 34.05, lon: -118.24 },
+            { name: "Chicago", country: "EUA", code: "US", lat: 41.88, lon: -87.63 },
+            { name: "Seattle", country: "EUA", code: "US", lat: 47.61, lon: -122.33 },
+            { name: "Dallas", country: "EUA", code: "US", lat: 32.78, lon: -96.80 },
+            { name: "Atlanta", country: "EUA", code: "US", lat: 33.75, lon: -84.39 },
+
+            // Outros Países
             { name: "Frankfurt", country: "ALEMANHA", code: "DE", lat: 50.11, lon: 8.68 },
             { name: "Amsterdã", country: "HOLANDA", code: "NL", lat: 52.36, lon: 4.90 },
             { name: "Londres", country: "REINO UNIDO", code: "UK", lat: 51.50, lon: -0.12 },
-            { name: "Tóquio", country: "JAPÃO", code: "JP", lat: 35.68, lon: 139.69 },
+            { name: "Paris", country: "FRANÇA", code: "FR", lat: 48.86, lon: 2.35 },
+            { name: "Madri", country: "ESPANHA", code: "ES", lat: 40.42, lon: -3.70 },
+            { name: "Milão", country: "ITÁLIA", code: "IT", lat: 45.46, lon: 9.19 },
+            { name: "Estocolmo", country: "SUÉCIA", code: "SE", lat: 59.33, lon: 18.07 },
+            { name: "Varsóvia", country: "POLÔNIA", code: "PL", lat: 52.23, lon: 21.01 },
+            { name: "Bucareste", country: "ROMÊNIA", code: "RO", lat: 44.43, lon: 26.10 },
+            { name: "Moscou", country: "RÚSSIA", code: "RU", lat: 55.75, lon: 37.62 },
+            { name: "Tel Aviv", country: "ISRAEL", code: "IL", lat: 32.09, lon: 34.78 },
+            { name: "Mumbai", country: "ÍNDIA", code: "IN", lat: 19.08, lon: 72.88 },
             { name: "Singapura", country: "SINGAPURA", code: "SG", lat: 1.35, lon: 103.81 },
-            { name: "Joanesburgo", country: "ÁFRICA DO SUL", code: "ZA", lat: -26.20, lon: 28.04 },
+            { name: "Tóquio", country: "JAPÃO", code: "JP", lat: 35.68, lon: 139.69 },
+            { name: "Seul", country: "COREIA DO SUL", code: "KR", lat: 37.56, lon: 126.97 },
+            { name: "Jacarta", country: "INDONÉSIA", code: "ID", lat: -6.21, lon: 106.85 },
             { name: "Sydney", country: "AUSTRÁLIA", code: "AU", lat: -33.86, lon: 151.20 },
+            { name: "Joanesburgo", country: "ÁFRICA DO SUL", code: "ZA", lat: -26.20, lon: 28.04 },
             { name: "Toronto", country: "CANADÁ", code: "CA", lat: 43.65, lon: -79.38 },
-            { name: "Seul", country: "COREIA DO SUL", code: "KR", lat: 37.56, lon: 126.97 }
+            { name: "Cidade do México", country: "MÉXICO", code: "MX", lat: 19.43, lon: -99.13 },
+            { name: "Buenos Aires", country: "ARGENTINA", code: "AR", lat: -34.60, lon: -58.38 },
+            { name: "Santiago", country: "CHILE", code: "CL", lat: -33.45, lon: -70.67 },
+            { name: "Bogotá", country: "COLÔMBIA", code: "CO", lat: 4.71, lon: -74.07 }
         ];
 
         const continents = [
@@ -902,8 +1199,14 @@
         const attackVectors = [
             { type: "DDoS / Flood", color: "#ef4444", badge: "bg-red-500/15 text-red-400 border-red-500/30 hover:bg-red-500/25" },
             { type: "Brute Force SSH", color: "#ef4444", badge: "bg-red-500/15 text-red-400 border-red-500/30 hover:bg-red-500/25" },
+            { type: "Ransomware C2", color: "#ef4444", badge: "bg-red-500/15 text-red-400 border-red-500/30 hover:bg-red-500/25" },
+            { type: "RDP Brute Force", color: "#ef4444", badge: "bg-red-500/15 text-red-400 border-red-500/30 hover:bg-red-500/25" },
             { type: "Phishing", color: "#f59e0b", badge: "bg-amber-500/15 text-amber-400 border-amber-500/30 hover:bg-amber-500/25" },
-            { type: "Port Scan TCP", color: "#38bdf8", badge: "bg-cyber-500/15 text-cyber-400 border-cyber-500/30 hover:bg-cyber-500/25" }
+            { type: "Credential Stuffing", color: "#f59e0b", badge: "bg-amber-500/15 text-amber-400 border-amber-500/30 hover:bg-amber-500/25" },
+            { type: "Port Scan TCP", color: "#38bdf8", badge: "bg-cyber-500/15 text-cyber-400 border-cyber-500/30 hover:bg-cyber-500/25" },
+            { type: "SQL Injection", color: "#38bdf8", badge: "bg-cyber-500/15 text-cyber-400 border-cyber-500/30 hover:bg-cyber-500/25" },
+            { type: "Web Shell / RCE", color: "#38bdf8", badge: "bg-cyber-500/15 text-cyber-400 border-cyber-500/30 hover:bg-cyber-500/25" },
+            { type: "DNS Tunneling / Exfil", color: "#38bdf8", badge: "bg-cyber-500/15 text-cyber-400 border-cyber-500/30 hover:bg-cyber-500/25" }
         ];
 
         const BRAZIL_ROTATION = -1.78;
@@ -923,17 +1226,20 @@
         let selectedFeedCardEl = null;
         let eventIdCounter = 0;
         let totalEventsCount = 0;
+        let lastSrcName = "";
+        let lastDstName = "";
+        let lastVectorType = "";
         const targetCounter = {};
         const vectorCounter = {};
 
         const canvas = document.getElementById("threat-globe-canvas");
-        const ctx = canvas.getContext("2d");
+        const ctx = canvas.getContext("2d", { alpha: true });
 
         function resizeGlobeCanvas() {
             const rect = canvas.parentElement.getBoundingClientRect();
-            const dpr = window.devicePixelRatio || 1;
-            canvas.width = Math.max(1, rect.width * dpr);
-            canvas.height = Math.max(1, rect.height * dpr);
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+            canvas.height = Math.max(1, Math.floor(rect.height * dpr));
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
 
@@ -1055,16 +1361,33 @@
             };
         }
 
+        function pickRandomCity(excludeNames = []) {
+            const pool = cities.filter(c => !excludeNames.includes(c.name));
+            return pool[Math.floor(Math.random() * pool.length)] || cities[0];
+        }
+
+        function pickRandomVector(excludeType = "") {
+            const pool = attackVectors.filter(v => v.type !== excludeType);
+            return pool[Math.floor(Math.random() * pool.length)] || attackVectors[0];
+        }
+
         function registerEventOnGlobe(customIp = null, customVectorName = null) {
-            const src = cities[Math.floor(Math.random() * cities.length)];
-            let dst = cities[Math.floor(Math.random() * cities.length)];
-            while (dst.name === src.name) {
-                dst = cities[Math.floor(Math.random() * cities.length)];
+            const src = pickRandomCity([lastSrcName]);
+            const dst = pickRandomCity([src.name, lastDstName]);
+
+            let vector;
+            if (customVectorName) {
+                vector = attackVectors.find(v => v.type === customVectorName) || pickRandomVector(lastVectorType);
+            } else if (activeVectorFilter !== "ALL") {
+                const matching = attackVectors.filter(v => v.type === activeVectorFilter);
+                vector = matching[Math.floor(Math.random() * matching.length)] || pickRandomVector(lastVectorType);
+            } else {
+                vector = pickRandomVector(lastVectorType);
             }
 
-            const vector = customVectorName
-                ? (attackVectors.find(v => v.type === customVectorName) || attackVectors[1])
-                : attackVectors[Math.floor(Math.random() * attackVectors.length)];
+            lastSrcName = src.name;
+            lastDstName = dst.name;
+            lastVectorType = vector.type;
 
             const ip = customIp || `${Math.floor(11 + Math.random() * 210)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(1 + Math.random() * 254)}`;
 
@@ -1090,7 +1413,10 @@
             document.getElementById("stat-total-events").innerText = totalEventsCount.toLocaleString(currentLang === "en" ? "en-US" : "pt-BR");
 
             const topTarget = Object.entries(targetCounter).sort((a, b) => b[1] - a[1])[0];
-            if (topTarget) document.getElementById("stat-top-target").innerText = `${topTarget[0]} (${cities.find(c => c.name === topTarget[0])?.code || ""})`;
+            if (topTarget) {
+                const code = cities.find(c => c.name === topTarget[0])?.code || "";
+                document.getElementById("stat-top-target").innerText = `${topTarget[0]} (${code})`;
+            }
 
             const topVector = Object.entries(vectorCounter).sort((a, b) => b[1] - a[1])[0];
             if (topVector) document.getElementById("stat-top-vector").innerText = topVector[0];
@@ -1099,7 +1425,7 @@
             const timeNow = new Date().toLocaleTimeString(currentLang === "en" ? "en-US" : "pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
             const routeText = `${src.name} (${src.code}) → ${dst.name} (${dst.code})`;
             const row = document.createElement("div");
-            row.className = "p-3 rounded-xl bg-dark-950 border border-slate-800/90 hover:border-slate-600 text-xs space-y-1 transition-all cursor-pointer";
+            row.className = "p-3 rounded-xl bg-dark-950 border border-slate-800/90 hover:border-slate-600 text-xs space-y-1 transition-colors cursor-pointer";
             row.onclick = () => focusOnFeedEvent(evData, row);
 
             const badgeBtn = document.createElement("button");
@@ -1132,7 +1458,7 @@
             row.appendChild(ipP);
 
             feed.prepend(row);
-            while (feed.children.length > 7) {
+            while (feed.children.length > 9) {
                 const last = feed.lastChild;
                 if (last === selectedFeedCardEl) selectedFeedCardEl = null;
                 feed.removeChild(last);
@@ -1149,12 +1475,8 @@
 
             if (p1.z > -radius * 0.25 || p2.z > -radius * 0.25) {
                 ctx.save();
-                ctx.strokeStyle = isHighlighted ? color : color + "66";
+                ctx.strokeStyle = isHighlighted ? color : color + "77";
                 ctx.lineWidth = isHighlighted ? 2.8 : 1.6;
-                if (isHighlighted) {
-                    ctx.shadowColor = color;
-                    ctx.shadowBlur = 10;
-                }
                 ctx.beginPath();
                 ctx.moveTo(p1.x, p1.y);
                 ctx.quadraticCurveTo(pMid.x, pMid.y, p2.x, p2.y);
@@ -1189,28 +1511,12 @@
 
             ctx.clearRect(0, 0, width, height);
 
-            const atmosphere = ctx.createRadialGradient(cx, cy, radius * 0.88, cx, cy, radius * 1.22);
-            atmosphere.addColorStop(0, "rgba(56, 189, 248, 0.22)");
-            atmosphere.addColorStop(0.55, "rgba(14, 165, 233, 0.08)");
-            atmosphere.addColorStop(1, "rgba(14, 165, 233, 0)");
-            ctx.fillStyle = atmosphere;
+            ctx.fillStyle = "rgba(14, 165, 233, 0.06)";
             ctx.beginPath();
-            ctx.arc(cx, cy, radius * 1.22, 0, Math.PI * 2);
+            ctx.arc(cx, cy, radius * 1.12, 0, Math.PI * 2);
             ctx.fill();
 
-            const sphereGrad = ctx.createRadialGradient(
-                cx - radius * 0.35,
-                cy - radius * 0.35,
-                radius * 0.08,
-                cx,
-                cy,
-                radius
-            );
-            sphereGrad.addColorStop(0, "#15253a");
-            sphereGrad.addColorStop(0.55, "#0a1220");
-            sphereGrad.addColorStop(1, "#04070d");
-
-            ctx.fillStyle = sphereGrad;
+            ctx.fillStyle = "#0a1220";
             ctx.beginPath();
             ctx.arc(cx, cy, radius, 0, Math.PI * 2);
             ctx.fill();
@@ -1273,9 +1579,9 @@
             cities.forEach(city => {
                 const p = project3D(city.lat, city.lon, radius, cx, cy, globeRotation, globeTiltX);
                 if (p.z > 0) {
-                    ctx.fillStyle = city.code === "BR" ? "#34d399" : "#38bdf8";
+                    ctx.fillStyle = city.code === "BR" ? "#34d399" : city.code === "US" ? "#38bdf8" : "#94a3b8";
                     ctx.beginPath();
-                    ctx.arc(p.x, p.y, city.code === "BR" ? 3.8 : 2.8, 0, Math.PI * 2);
+                    ctx.arc(p.x, p.y, city.code === "BR" || city.code === "US" ? 3.4 : 2.5, 0, Math.PI * 2);
                     ctx.fill();
                 }
             });
@@ -1328,9 +1634,13 @@
                     const boxX = targetPos.x - boxW / 2;
                     const boxY = targetPos.y - 30 - pop.offsetY;
 
-                    ctx.fillStyle = "rgba(12, 16, 26, 0.65)";
+                    ctx.fillStyle = "rgba(12, 16, 26, 0.75)";
                     ctx.beginPath();
-                    ctx.roundRect(boxX, boxY, boxW, boxH, 7);
+                    if (ctx.roundRect) {
+                        ctx.roundRect(boxX, boxY, boxW, boxH, 7);
+                    } else {
+                        ctx.rect(boxX, boxY, boxW, boxH);
+                    }
                     ctx.fill();
 
                     ctx.strokeStyle = "rgba(56, 189, 248, 0.5)";
@@ -1388,24 +1698,25 @@
         }
 
         setInterval(() => {
-            if (!isGlobePaused) registerEventOnGlobe();
-        }, 4800);
+            if (!isGlobePaused && !document.hidden) registerEventOnGlobe();
+        }, 4200);
 
         /* ==========================================
-           2. ANALISADOR DE LOGS REAIS
+           2. ANALISADOR DE LOGS REAIS + REGRAS DE BLOQUEIO
            ========================================== */
         let lastLogReportText = "";
+        let lastFirewallCommands = "";
 
         function loadSampleLogs() {
             const sample = [
-                'Dec 07 18:10:01 web-srv sshd[4102]: Failed password for invalid user admin from 185.220.101.44 port 52110 ssh2',
-                'Dec 07 18:10:03 web-srv sshd[4105]: Failed password for root from 185.220.101.44 port 52114 ssh2',
-                'Dec 07 18:10:04 web-srv sshd[4108]: Failed password for root from 185.220.101.44 port 52119 ssh2',
-                'Dec 07 18:10:07 web-srv sshd[4111]: Failed password for user deploy from 185.220.101.44 port 52125 ssh2',
-                '91.134.12.88 - - [07/Dec/2026:18:11:02 -0300] "GET /wp-login.php HTTP/1.1" 404 162',
-                '91.134.12.88 - - [07/Dec/2026:18:11:03 -0300] "GET /produtos?id=1%20UNION%20SELECT%20user,pass%20FROM%20users HTTP/1.1" 403 210',
-                '45.33.32.156 - - [07/Dec/2026:18:12:15 -0300] "GET /../../etc/passwd HTTP/1.1" 400 180',
-                '200.147.35.10 - - [07/Dec/2026:18:12:40 -0300] "GET /index.html HTTP/1.1" 200 4512'
+                'Dec 08 22:10:01 web-srv sshd[4102]: Failed password for invalid user admin from 185.220.101.44 port 52110 ssh2',
+                'Dec 08 22:10:03 web-srv sshd[4105]: Failed password for root from 185.220.101.44 port 52114 ssh2',
+                'Dec 08 22:10:04 web-srv sshd[4108]: Failed password for root from 185.220.101.44 port 52119 ssh2',
+                'Dec 08 22:10:07 web-srv sshd[4111]: Failed password for user deploy from 185.220.101.44 port 52125 ssh2',
+                '91.134.12.88 - - [08/Dec/2026:22:11:02 -0300] "GET /wp-login.php HTTP/1.1" 404 162',
+                '91.134.12.88 - - [08/Dec/2026:22:11:03 -0300] "GET /produtos?id=1%20UNION%20SELECT%20user,pass%20FROM%20users HTTP/1.1" 403 210',
+                '45.33.32.156 - - [08/Dec/2026:22:12:15 -0300] "GET /../../etc/passwd HTTP/1.1" 400 180',
+                '200.147.35.10 - - [08/Dec/2026:22:12:40 -0300] "GET /index.html HTTP/1.1" 200 4512'
             ].join("\n");
             document.getElementById("raw-log-input").value = sample;
             analyzeRawLogs();
@@ -1414,6 +1725,7 @@
         function clearLogAnalyzer() {
             document.getElementById("raw-log-input").value = "";
             lastLogReportText = "";
+            lastFirewallCommands = "";
             document.getElementById("export-log-btn").disabled = true;
             const t = i18n[currentLang];
             document.getElementById("log-analysis-result").innerHTML = `
@@ -1428,6 +1740,10 @@
             lucide.createIcons();
         }
 
+        function copyFirewallCommands() {
+            copyTextToClipboard(lastFirewallCommands);
+        }
+
         function analyzeRawLogs() {
             const raw = document.getElementById("raw-log-input").value.trim();
             if (!raw) {
@@ -1438,6 +1754,7 @@
             const lines = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
             const ipRegex = /\b(?:\d{1,3}\.){3}\d{1,3}\b/g;
             const ipCounts = {};
+            const offendingIps = new Set();
             const detections = [];
 
             let failedAuthCount = 0;
@@ -1451,28 +1768,42 @@
                     ipCounts[ip] = (ipCounts[ip] || 0) + 1;
                 });
 
+                let lineFlagged = false;
                 if (/failed password|authentication failure|invalid user|401\b/i.test(line)) {
                     failedAuthCount++;
+                    lineFlagged = true;
                     detections.push({ line: index + 1, type: "Auth Failure / Brute Force", severity: "HIGH", ip: ips[0] || "N/A" });
                 }
                 if (/union\s+select|or\s+1=1|sleep\(|benchmark\(|%20union%20/i.test(line)) {
                     sqliCount++;
+                    lineFlagged = true;
                     detections.push({ line: index + 1, type: "SQL Injection", severity: "CRITICAL", ip: ips[0] || "N/A" });
                 }
                 if (/\.\.\/|\.\.\\|etc\/passwd|win\.ini/i.test(line)) {
                     traversalCount++;
+                    lineFlagged = true;
                     detections.push({ line: index + 1, type: "Path Traversal / LFI", severity: "CRITICAL", ip: ips[0] || "N/A" });
                 }
                 if (/wp-login\.php|xmlrpc\.php|\.env|phpmyadmin/i.test(line)) {
                     probeCount++;
+                    lineFlagged = true;
                     detections.push({ line: index + 1, type: "Sensitive Path Probe", severity: "MEDIUM", ip: ips[0] || "N/A" });
+                }
+
+                if (lineFlagged && ips[0]) {
+                    offendingIps.add(ips[0]);
                 }
             });
 
             const sortedIps = Object.entries(ipCounts).sort((a, b) => b[1] - a[1]);
+            const blockTargets = Array.from(offendingIps);
+
+            lastFirewallCommands = blockTargets.length
+                ? blockTargets.map(ip => `sudo ufw deny from ${ip} to any`).join("\n")
+                : "";
 
             sortedIps.slice(0, 3).forEach(([ip]) => {
-                registerEventOnGlobe(ip, failedAuthCount > 0 ? "Brute Force SSH" : "Port Scan TCP");
+                registerEventOnGlobe(ip, failedAuthCount > 0 ? "Brute Force SSH" : "SQL Injection");
             });
 
             const resultBox = document.getElementById("log-analysis-result");
@@ -1515,7 +1846,20 @@
                         </div>
                     </div>
 
-                    <div class="space-y-2 max-h-[150px] overflow-y-auto pr-1">
+                    ${blockTargets.length ? `
+                        <div class="p-3 rounded-xl bg-dark-950 border border-red-500/30 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-mono font-bold text-red-400 uppercase">${currentLang === "en" ? "Auto-Generated UFW Mitigation" : "Bloqueio Sugerido (UFW Firewall)"}</span>
+                                <button onclick="copyFirewallCommands()" class="px-2.5 py-1 rounded-lg bg-dark-800 hover:bg-dark-700 text-[11px] font-mono text-cyber-400 flex items-center gap-1">
+                                    <i data-lucide="copy" class="w-3 h-3"></i>
+                                    ${currentLang === "en" ? "Copy" : "Copiar"}
+                                </button>
+                            </div>
+                            <pre class="text-[11px] font-mono text-emerald-300 overflow-x-auto leading-relaxed">${lastFirewallCommands}</pre>
+                        </div>
+                    ` : ""}
+
+                    <div class="space-y-2 max-h-[140px] overflow-y-auto pr-1">
                         ${detections.length ? detections.map(d => `
                             <div class="p-2.5 rounded-lg bg-dark-950 border border-slate-800 flex items-center justify-between gap-2 text-xs">
                                 <span class="text-slate-300"><strong class="font-mono text-slate-400">L${d.line}:</strong> ${d.type} (${d.ip})</span>
@@ -1534,10 +1878,12 @@
                 ``,
                 ...sortedIps.map(([ip, c]) => `${ip}: ${c}`),
                 ``,
+                ...(lastFirewallCommands ? [`UFW MITIGATION:`, lastFirewallCommands, ``] : []),
                 ...detections.map(d => `[L${d.line}] [${d.severity}] ${d.type} - ${d.ip}`)
             ].join("\n");
 
             document.getElementById("export-log-btn").disabled = false;
+            lucide.createIcons();
             showToast(currentLang === "en" ? "Logs audited!" : "Logs auditados com sucesso!", "success");
         }
 
@@ -1664,7 +2010,167 @@
         }
 
         /* ==========================================
-           4. LABORATÓRIO DE SENHAS & HIGIENE DIGITAL
+           4. INSPETOR DE CABEÇALHOS DE E-MAIL (SPF / DKIM / DMARC)
+           ========================================== */
+        let lastEmailReportText = "";
+
+        function loadSampleEmail(kind) {
+            const spoofSample = [
+                'From: "Suporte Banco Oficial" <atendimento@banco-oficial.com.br>',
+                'Return-Path: <bounce-9921@promo-envios-alerta.xyz>',
+                'Subject: [URGENTE] Bloqueio preventivo da sua chave PIX',
+                'Received: from mail.promo-envios-alerta.xyz (185.220.101.44) by mx.empresa.com.br; Tue, 08 Dec 2026 14:22:10 -0300',
+                'Authentication-Results: mx.empresa.com.br; spf=fail (sender IP is 185.220.101.44) smtp.mailfrom=promo-envios-alerta.xyz; dkim=none; dmarc=fail (p=REJECT)'
+            ].join("\n");
+
+            const legitSample = [
+                'From: "GitHub" <noreply@github.com>',
+                'Return-Path: <noreply@github.com>',
+                'Subject: [GitHub] A new SSH key was added to your account',
+                'Received: from out-24.smtp.github.com (192.30.252.207) by mx.empresa.com.br; Tue, 08 Dec 2026 15:10:04 -0300',
+                'Authentication-Results: mx.empresa.com.br; spf=pass (smtp.mailfrom=github.com); dkim=pass header.d=github.com; dmarc=pass (p=REJECT)'
+            ].join("\n");
+
+            document.getElementById("raw-email-input").value = kind === "legit" ? legitSample : spoofSample;
+            analyzeEmailHeaders();
+        }
+
+        function clearEmailInspector() {
+            document.getElementById("raw-email-input").value = "";
+            lastEmailReportText = "";
+            document.getElementById("export-email-btn").disabled = true;
+            const t = i18n[currentLang];
+            document.getElementById("email-analysis-result").innerHTML = `
+                <div class="py-12 text-center space-y-2 my-auto">
+                    <div class="w-12 h-12 rounded-full bg-dark-800 mx-auto flex items-center justify-center text-slate-400">
+                        <i data-lucide="mail-warning" class="w-6 h-6"></i>
+                    </div>
+                    <p class="text-sm font-bold text-white">${t.emailEmptyTitle}</p>
+                    <p class="text-xs text-slate-400 max-w-sm mx-auto">${t.emailEmptyDesc}</p>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function analyzeEmailHeaders() {
+            const raw = document.getElementById("raw-email-input").value.trim();
+            if (!raw) {
+                showToast(currentLang === "en" ? "Paste email headers to inspect." : "Cole os cabeçalhos do e-mail para analisar.", "danger");
+                return;
+            }
+
+            const fromMatch = raw.match(/^From:\s*(.+)$/im);
+            const returnMatch = raw.match(/^Return-Path:\s*(.+)$/im);
+            const subjectMatch = raw.match(/^Subject:\s*(.+)$/im);
+            const receivedLines = raw.match(/^Received:\s*(.+)$/gim) || [];
+            const ipMatch = raw.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/);
+
+            const fromVal = fromMatch ? fromMatch[1].trim() : "N/A";
+            const returnVal = returnMatch ? returnMatch[1].trim() : "N/A";
+            const subjectVal = subjectMatch ? subjectMatch[1].trim() : "N/A";
+            const sourceIp = ipMatch ? ipMatch[0] : "N/A";
+
+            const extractDomain = (str) => {
+                const m = str.match(/@([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/);
+                return m ? m[1].toLowerCase() : null;
+            };
+
+            const fromDomain = extractDomain(fromVal);
+            const returnDomain = extractDomain(returnVal);
+            const domainMismatch = fromDomain && returnDomain && fromDomain !== returnDomain;
+
+            const spfFail = /spf=(fail|softfail|none|neutral)/i.test(raw);
+            const spfPass = /spf=pass/i.test(raw);
+            const dkimFail = /dkim=(fail|none)/i.test(raw);
+            const dkimPass = /dkim=pass/i.test(raw);
+            const dmarcFail = /dmarc=(fail|none)/i.test(raw);
+            const dmarcPass = /dmarc=pass/i.test(raw);
+
+            let risk = 0;
+            if (domainMismatch) risk += 35;
+            if (spfFail) risk += 25;
+            if (dkimFail) risk += 20;
+            if (dmarcFail) risk += 25;
+            risk = Math.min(100, risk);
+
+            if (risk >= 50 && sourceIp !== "N/A") {
+                registerEventOnGlobe(sourceIp, "Phishing");
+            }
+
+            const statusBadge = risk >= 50
+                ? `<span class="px-3 py-1 rounded-full border text-xs font-bold text-red-400 border-red-500/30 bg-red-500/10">${currentLang === "en" ? "SPOOFING / HIGH RISK" : "SPOOFING / ALTO RISCO"}</span>`
+                : risk >= 20
+                ? `<span class="px-3 py-1 rounded-full border text-xs font-bold text-amber-400 border-amber-500/30 bg-amber-500/10">${currentLang === "en" ? "SUSPICIOUS" : "SUSPEITO"}</span>`
+                : `<span class="px-3 py-1 rounded-full border text-xs font-bold text-emerald-400 border-emerald-500/30 bg-emerald-500/10">${currentLang === "en" ? "AUTHENTICATED" : "AUTENTICADO"}</span>`;
+
+            const pill = (label, pass, fail) => {
+                const cls = pass
+                    ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+                    : fail
+                    ? "bg-red-500/15 text-red-400 border-red-500/30"
+                    : "bg-dark-800 text-slate-400 border-slate-700";
+                const state = pass ? "PASS" : fail ? "FAIL / NONE" : "N/A";
+                return `<div class="p-2.5 rounded-xl border ${cls} text-center"><span class="text-[10px] font-mono block">${label}</span><strong class="text-xs font-mono">${state}</strong></div>`;
+            };
+
+            const box = document.getElementById("email-analysis-result");
+            box.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+                        ${statusBadge}
+                        <span class="font-mono text-sm font-extrabold text-white">${risk}/100</span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5">
+                        ${pill("SPF", spfPass, spfFail)}
+                        ${pill("DKIM", dkimPass, dkimFail)}
+                        ${pill("DMARC", dmarcPass, dmarcFail)}
+                    </div>
+
+                    <div class="p-3.5 rounded-xl bg-dark-950 border border-slate-800 space-y-1.5 text-xs font-mono">
+                        <p class="text-slate-400 break-all"><strong class="text-slate-200">From:</strong> ${fromVal}</p>
+                        <p class="text-slate-400 break-all"><strong class="text-slate-200">Return-Path:</strong> ${returnVal}</p>
+                        <p class="text-slate-400 break-all"><strong class="text-slate-200">Subject:</strong> ${subjectVal}</p>
+                        <p class="text-slate-400"><strong class="text-cyber-400">Source IP:</strong> ${sourceIp} • <strong class="text-cyber-400">Hops:</strong> ${receivedLines.length}</p>
+                    </div>
+
+                    <div class="text-xs space-y-1">
+                        ${domainMismatch
+                            ? `<p class="text-red-400 font-semibold">• ${currentLang === "en" ? `Domain mismatch: ${fromDomain} vs ${returnDomain}` : `Divergência de domínio: ${fromDomain} vs ${returnDomain}`}</p>`
+                            : `<p class="text-emerald-400">• ${currentLang === "en" ? "From and Return-Path domains aligned." : "Domínios From e Return-Path alinhados."}</p>`}
+                    </div>
+                </div>
+            `;
+
+            lastEmailReportText = [
+                `PULSESEC - EMAIL HEADER AUDIT`,
+                `Date: ${new Date().toISOString()}`,
+                `Risk Score: ${risk}/100`,
+                `From: ${fromVal}`,
+                `Return-Path: ${returnVal}`,
+                `Source IP: ${sourceIp} | Received Hops: ${receivedLines.length}`,
+                `SPF: ${spfPass ? "PASS" : spfFail ? "FAIL" : "N/A"} | DKIM: ${dkimPass ? "PASS" : dkimFail ? "FAIL" : "N/A"} | DMARC: ${dmarcPass ? "PASS" : dmarcFail ? "FAIL" : "N/A"}`
+            ].join("\n");
+
+            document.getElementById("export-email-btn").disabled = false;
+            showToast(currentLang === "en" ? "Email headers inspected!" : "Cabeçalhos inspecionados!", "success");
+        }
+
+        function exportEmailReport() {
+            if (!lastEmailReportText) return;
+            const blob = new Blob([lastEmailReportText], { type: "text/plain;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `pulsesec-email-audit-${new Date().toISOString().slice(0, 10)}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        /* ==========================================
+           5. LABORATÓRIO DE SENHAS & HIGIENE DIGITAL
            ========================================== */
         function evaluatePassword(pwd) {
             const bar = document.getElementById("pwd-strength-bar");
@@ -1769,12 +2275,7 @@
 
         function copyGeneratedPassword() {
             const val = document.getElementById("pwd-test-input").value;
-            if (!val) return;
-            navigator.clipboard.writeText(val).then(() => {
-                showToast(i18n[currentLang].toastCopied, "success");
-            }).catch(() => {
-                showToast(i18n[currentLang].toastCopyErr, "danger");
-            });
+            copyTextToClipboard(val);
         }
 
         const hygieneItemsByLang = {
@@ -1830,7 +2331,7 @@
         }
 
         /* ==========================================
-           5. PLAYBOOKS DE RESPOSTA A INCIDENTES
+           6. PLAYBOOKS DE RESPOSTA A INCIDENTES (TURBINADO)
            ========================================== */
         const socIncidentsByLang = {
             pt: [
@@ -1840,12 +2341,15 @@
                     badge: "bg-red-500/15 text-red-400 border-red-500/30",
                     title: "Força Bruta SSH em Servidor Linux",
                     summary: "Mais de 420 falhas de autenticação em 3 minutos vindas de um único IP externo.",
-                    rawLog: `Dec 07 18:12:04 srv-prod sshd[9412]: Failed password for invalid user admin from 185.220.101.44 port 51822 ssh2\nDec 07 18:12:05 srv-prod sshd[9415]: Failed password for root from 185.220.101.44 port 51829 ssh2\nDec 07 18:12:06 srv-prod sshd[9419]: Disconnected from authenticating user root 185.220.101.44 [preauth]`,
+                    rawLog: `Dec 08 22:12:04 srv-prod sshd[9412]: Failed password for invalid user admin from 185.220.101.44 port 51822 ssh2\nDec 08 22:12:05 srv-prod sshd[9415]: Failed password for root from 185.220.101.44 port 51829 ssh2\nDec 08 22:12:06 srv-prod sshd[9419]: Disconnected from authenticating user root 185.220.101.44 [preauth]`,
                     diagnosis: "Bot automatizado testando credenciais padrão (root/admin) na porta 22 exposta.",
-                    mitigation: [
-                        "Bloquear o IP ofensivo no firewall (UFW/iptables) ou via Fail2Ban;",
-                        "Desabilitar login direto via root (PermitRootLogin no) e exigir chaves SSH;",
-                        "Restringir acesso administrativo via VPN."
+                    commandLabel: "Contenção e Auditoria SSH",
+                    command: `sudo ufw deny from 185.220.101.44 to any && sudo grep "Accepted password" /var/log/auth.log | tail -n 10`,
+                    phases: [
+                        { phase: "Contenção", step: "Bloquear o IP ofensivo no firewall (UFW/iptables) ou via Fail2Ban" },
+                        { phase: "Contenção", step: "Verificar se houve algum 'Accepted' ou sessão ativa para o IP suspeito" },
+                        { phase: "Erradicação", step: "Desabilitar login direto via root e exigir autenticação por chave SSH" },
+                        { phase: "Recuperação", step: "Restringir acesso SSH via VPN/bastion e monitorar logs por 24h" }
                     ]
                 },
                 {
@@ -1856,10 +2360,13 @@
                     summary: "Colaborador reportou e-mail falso simulando redefinição de senha do portal interno.",
                     rawLog: `Return-Path: <suporte@portal-empresa-auth.xyz>\nAuthentication-Results: spf=fail (sender IP 91.134.12.88) dkim=none dmarc=fail\nSubject: [URGENTE] Sua senha expira em 2 horas - Valide agora`,
                     diagnosis: "Domínio recém-registrado tentando capturar credenciais corporativas por engenharia social.",
-                    mitigation: [
-                        "Bloquear o domínio remetente e a URL no gateway de e-mail e proxy/DNS;",
-                        "Verificar nos logs se algum usuário clicou ou submeteu senha;",
-                        "Forçar reset de senha e revogação de sessões para qualquer usuário afetado."
+                    commandLabel: "Consulta Rápida de Domínio / Proxy",
+                    command: `dig +short MX portal-empresa-auth.xyz && grep -i "portal-empresa-auth.xyz" /var/log/nginx/access.log | tail -n 10`,
+                    phases: [
+                        { phase: "Contenção", step: "Bloquear o domínio remetente e a URL no gateway de e-mail e DNS/proxy" },
+                        { phase: "Contenção", step: "Identificar usuários que receberam, clicaram ou enviaram credenciais" },
+                        { phase: "Erradicação", step: "Forçar troca de senha e revogar sessões/tokens das contas expostas" },
+                        { phase: "Recuperação", step: "Reforçar MFA/2FA e orientar a equipe sobre o golpe observado" }
                     ]
                 },
                 {
@@ -1868,12 +2375,46 @@
                     badge: "bg-cyber-500/15 text-cyber-400 border-cyber-500/30",
                     title: "Varredura de Portas (Port Scan)",
                     summary: "Múltiplas conexões SYN sequenciais em portas comuns (21, 22, 80, 443, 3389, 8080).",
-                    rawLog: `18:15:11.204 IP 45.33.32.156.49102 > 10.0.1.15.22: Flags [S], seq 104921\n18:15:11.209 IP 45.33.32.156.49103 > 10.0.1.15.3389: Flags [S], seq 104922\n18:15:11.214 IP 45.33.32.156.49104 > 10.0.1.15.8080: Flags [S], seq 104923`,
+                    rawLog: `22:15:11.204 IP 45.33.32.156.49102 > 10.0.1.15.22: Flags [S], seq 104921\n22:15:11.209 IP 45.33.32.156.49103 > 10.0.1.15.3389: Flags [S], seq 104922\n22:15:11.214 IP 45.33.32.156.49104 > 10.0.1.15.8080: Flags [S], seq 104923`,
                     diagnosis: "Reconhecimento ativo mapeando serviços abertos e possíveis versões desatualizadas.",
-                    mitigation: [
-                        "Fechar portas desnecessárias na borda e aplicar regra default-deny;",
-                        "Garantir que serviços administrativos (RDP/SSH/Painéis) não fiquem públicos;",
-                        "Monitorar se o IP evolui de reconhecimento para tentativa de exploração."
+                    commandLabel: "Auditoria de Portas Escutando e Firewall",
+                    command: `ss -tunlp && sudo ufw status numbered`,
+                    phases: [
+                        { phase: "Contenção", step: "Confirmar que portas administrativas (3389/22/painéis) não estão expostas sem filtro" },
+                        { phase: "Erradicação", step: "Fechar portas desnecessárias e aplicar política padrão default-deny" },
+                        { phase: "Recuperação", step: "Correlacionar o IP de scan com logs de autenticação e WAF" }
+                    ]
+                },
+                {
+                    id: "INC-104",
+                    severity: "CRÍTICO",
+                    badge: "bg-red-500/15 text-red-400 border-red-500/30",
+                    title: "SQL Injection em Aplicação Web",
+                    summary: "Tentativa de extração de dados via UNION SELECT e payloads booleanos em parâmetro HTTP.",
+                    rawLog: `91.134.12.88 - - [08/Dec/2026:22:11:03 -0300] "GET /produtos?id=1%20UNION%20SELECT%20user,pass%20FROM%20users HTTP/1.1" 403 210`,
+                    diagnosis: "Tentativa de injeção SQL visando leitura indevida de registros no banco de dados.",
+                    commandLabel: "Bloqueio na Borda e Filtragem de Log Web",
+                    command: `sudo ufw deny from 91.134.12.88 to any && grep -iE "union.*select|or%201=1|sleep\(" /var/log/nginx/access.log | tail -n 15`,
+                    phases: [
+                        { phase: "Contenção", step: "Bloquear IP no WAF/firewall e ativar regra de proteção na rota vulnerável" },
+                        { phase: "Erradicação", step: "Corrigir a consulta usando Prepared Statements / parâmetros tipados e revisar o banco" },
+                        { phase: "Recuperação", step: "Auditar acessos recentes ao banco, rotacionar credenciais se necessário e validar em homologação" }
+                    ]
+                },
+                {
+                    id: "INC-105",
+                    severity: "CRÍTICO",
+                    badge: "bg-red-500/15 text-red-400 border-red-500/30",
+                    title: "Comunicação Suspeita com C2 / Ransomware",
+                    summary: "Estação interna realizando beaconing periódico para IP/domínio externo não catalogado.",
+                    rawLog: `22:18:01.102 10.0.1.48.50412 > 198.51.100.77.443: Flags [S], seq 884120\n22:18:31.118 10.0.1.48.50419 > 198.51.100.77.443: Flags [S], seq 884512\n22:19:01.135 10.0.1.48.50428 > 198.51.100.77.443: Flags [S], seq 884904`,
+                    diagnosis: "Possível canal de Command & Control ativo em host interno com risco de movimentação lateral ou ransomware.",
+                    commandLabel: "Inspeção de Conexões Ativas no Host",
+                    command: `ss -tunap && sudo ufw deny out to 198.51.100.77`,
+                    phases: [
+                        { phase: "Contenção", step: "Isolar o host comprometido da rede e bloquear o destino C2 no firewall/proxy/DNS" },
+                        { phase: "Erradicação", step: "Identificar processo/serviço anômalo, remover persistência e verificar integridade de arquivos" },
+                        { phase: "Recuperação", step: "Validar backups offline/imutáveis, reimaginar se necessário e monitorar o segmento" }
                     ]
                 }
             ],
@@ -1884,12 +2425,15 @@
                     badge: "bg-red-500/15 text-red-400 border-red-500/30",
                     title: "SSH Brute Force on Linux Server",
                     summary: "Over 420 failed auth attempts in 3 minutes from a single external IP.",
-                    rawLog: `Dec 07 18:12:04 srv-prod sshd[9412]: Failed password for invalid user admin from 185.220.101.44 port 51822 ssh2\nDec 07 18:12:05 srv-prod sshd[9415]: Failed password for root from 185.220.101.44 port 51829 ssh2\nDec 07 18:12:06 srv-prod sshd[9419]: Disconnected from authenticating user root 185.220.101.44 [preauth]`,
+                    rawLog: `Dec 08 22:12:04 srv-prod sshd[9412]: Failed password for invalid user admin from 185.220.101.44 port 51822 ssh2\nDec 08 22:12:05 srv-prod sshd[9415]: Failed password for root from 185.220.101.44 port 51829 ssh2\nDec 08 22:12:06 srv-prod sshd[9419]: Disconnected from authenticating user root 185.220.101.44 [preauth]`,
                     diagnosis: "Automated bot testing default credentials (root/admin) on exposed port 22.",
-                    mitigation: [
-                        "Block the source IP at the firewall (UFW/iptables) or via Fail2Ban;",
-                        "Disable direct root login (PermitRootLogin no) and enforce SSH keys;",
-                        "Restrict administrative access behind a VPN."
+                    commandLabel: "SSH Containment & Log Check",
+                    command: `sudo ufw deny from 185.220.101.44 to any && sudo grep "Accepted password" /var/log/auth.log | tail -n 10`,
+                    phases: [
+                        { phase: "Containment", step: "Block source IP at firewall (UFW/iptables) or via Fail2Ban" },
+                        { phase: "Containment", step: "Check whether any 'Accepted' login or active session came from the IP" },
+                        { phase: "Eradication", step: "Disable direct root login and enforce SSH key authentication" },
+                        { phase: "Recovery", step: "Restrict SSH behind VPN/bastion and monitor auth logs for 24h" }
                     ]
                 },
                 {
@@ -1900,10 +2444,13 @@
                     summary: "User reported a spoofed email mimicking an internal password reset.",
                     rawLog: `Return-Path: <support@company-portal-auth.xyz>\nAuthentication-Results: spf=fail (sender IP 91.134.12.88) dkim=none dmarc=fail\nSubject: [URGENT] Your password expires in 2 hours - Verify now`,
                     diagnosis: "Newly registered domain attempting to harvest credentials via urgency lures.",
-                    mitigation: [
-                        "Block sender domain and URL on email gateway and DNS/proxy;",
-                        "Check logs for clicks or credential submissions;",
-                        "Force password reset and revoke active sessions for impacted users."
+                    commandLabel: "Domain & Web Proxy Check",
+                    command: `dig +short MX company-portal-auth.xyz && grep -i "company-portal-auth.xyz" /var/log/nginx/access.log | tail -n 10`,
+                    phases: [
+                        { phase: "Containment", step: "Block sender domain and URL on email gateway and DNS/proxy" },
+                        { phase: "Containment", step: "Identify recipients who opened, clicked, or submitted credentials" },
+                        { phase: "Eradication", step: "Force password reset and revoke active sessions/tokens for affected users" },
+                        { phase: "Recovery", step: "Enforce phishing-resistant MFA and share awareness guidance" }
                     ]
                 },
                 {
@@ -1912,28 +2459,101 @@
                     badge: "bg-cyber-500/15 text-cyber-400 border-cyber-500/30",
                     title: "TCP Port Scan",
                     summary: "Sequential SYN probes across common ports (21, 22, 80, 443, 3389, 8080).",
-                    rawLog: `18:15:11.204 IP 45.33.32.156.49102 > 10.0.1.15.22: Flags [S], seq 104921\n18:15:11.209 IP 45.33.32.156.49103 > 10.0.1.15.3389: Flags [S], seq 104922\n18:15:11.214 IP 45.33.32.156.49104 > 10.0.1.15.8080: Flags [S], seq 104923`,
+                    rawLog: `22:15:11.204 IP 45.33.32.156.49102 > 10.0.1.15.22: Flags [S], seq 104921\n22:15:11.209 IP 45.33.32.156.49103 > 10.0.1.15.3389: Flags [S], seq 104922\n22:15:11.214 IP 45.33.32.156.49104 > 10.0.1.15.8080: Flags [S], seq 104923`,
                     diagnosis: "Active reconnaissance enumerating open services and versions.",
-                    mitigation: [
-                        "Close unneeded perimeter ports and enforce default-deny;",
-                        "Keep admin services (RDP/SSH/panels) off the public internet;",
-                        "Monitor if the source IP escalates to auth or exploit attempts."
+                    commandLabel: "Listening Sockets & Firewall Audit",
+                    command: `ss -tunlp && sudo ufw status numbered`,
+                    phases: [
+                        { phase: "Containment", step: "Verify admin ports (3389/22/panels) are not exposed without filtering" },
+                        { phase: "Eradication", step: "Close unneeded ports and enforce default-deny firewall policy" },
+                        { phase: "Recovery", step: "Correlate scanning IP with auth and WAF logs" }
+                    ]
+                },
+                {
+                    id: "INC-104",
+                    severity: "CRITICAL",
+                    badge: "bg-red-500/15 text-red-400 border-red-500/30",
+                    title: "SQL Injection on Web Application",
+                    summary: "UNION SELECT and boolean payloads detected on an HTTP query parameter.",
+                    rawLog: `91.134.12.88 - - [08/Dec/2026:22:11:03 -0300] "GET /produtos?id=1%20UNION%20SELECT%20user,pass%20FROM%20users HTTP/1.1" 403 210`,
+                    diagnosis: "SQL injection attempt aiming to read or exfiltrate database records.",
+                    commandLabel: "Edge Block & Web Log Filter",
+                    command: `sudo ufw deny from 91.134.12.88 to any && grep -iE "union.*select|or%201=1|sleep\(" /var/log/nginx/access.log | tail -n 15`,
+                    phases: [
+                        { phase: "Containment", step: "Block source IP at WAF/firewall and harden the affected endpoint" },
+                        { phase: "Eradication", step: "Fix query using Prepared Statements / bound parameters and audit DB" },
+                        { phase: "Recovery", step: "Review DB access history, rotate secrets if needed, and verify fix" }
+                    ]
+                },
+                {
+                    id: "INC-105",
+                    severity: "CRITICAL",
+                    badge: "bg-red-500/15 text-red-400 border-red-500/30",
+                    title: "Suspected C2 / Ransomware Beaconing",
+                    summary: "Internal host initiating periodic outbound connections to an unverified external IP.",
+                    rawLog: `22:18:01.102 10.0.1.48.50412 > 198.51.100.77.443: Flags [S], seq 884120\n22:18:31.118 10.0.1.48.50419 > 198.51.100.77.443: Flags [S], seq 884512\n22:19:01.135 10.0.1.48.50428 > 198.51.100.77.443: Flags [S], seq 884904`,
+                    diagnosis: "Potential active Command & Control channel on internal host with ransomware/lateral risk.",
+                    commandLabel: "Active Sockets & Outbound Block",
+                    command: `ss -tunap && sudo ufw deny out to 198.51.100.77`,
+                    phases: [
+                        { phase: "Containment", step: "Isolate affected host from network and block C2 target on firewall/proxy/DNS" },
+                        { phase: "Eradication", step: "Identify anomalous process, clean persistence, and check file integrity" },
+                        { phase: "Recovery", step: "Verify offline/immutable backups, reimage if needed, and monitor subnet" }
                     ]
                 }
             ]
         };
 
         let selectedIncidentId = "INC-101";
+        let playbookProgress = {};
+
+        function loadPlaybookProgress() {
+            try {
+                const raw = localStorage.getItem(PLAYBOOK_PROGRESS_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === "object") {
+                        playbookProgress = parsed;
+                    }
+                }
+            } catch {}
+        }
+
+        function savePlaybookProgress() {
+            try {
+                localStorage.setItem(PLAYBOOK_PROGRESS_KEY, JSON.stringify(playbookProgress));
+            } catch {}
+        }
+
+        function getIncidentChecks(incidentId, totalSteps) {
+            if (!Array.isArray(playbookProgress[incidentId]) || playbookProgress[incidentId].length !== totalSteps) {
+                playbookProgress[incidentId] = new Array(totalSteps).fill(false);
+            }
+            return playbookProgress[incidentId];
+        }
+
+        function togglePlaybookStep(incidentId, stepIdx, totalSteps) {
+            const arr = getIncidentChecks(incidentId, totalSteps);
+            arr[stepIdx] = !arr[stepIdx];
+            savePlaybookProgress();
+            renderIncidents();
+        }
+
+        function copyCurrentPlaybookCommand(cmd) {
+            copyTextToClipboard(cmd);
+        }
 
         function renderIncidents() {
             const incidents = socIncidentsByLang[currentLang] || socIncidentsByLang.pt;
             const list = document.getElementById("incident-selector-list");
             list.innerHTML = incidents.map(inc => {
                 const active = inc.id === selectedIncidentId;
+                const checks = getIncidentChecks(inc.id, inc.phases.length);
+                const doneCount = checks.filter(Boolean).length;
                 return `
-                    <button onclick="selectIncident('${inc.id}')" class="w-full text-left p-4 rounded-2xl border ${active ? "bg-dark-800 border-cyber-500" : "bg-dark-900 border-slate-800 hover:border-slate-700"} transition-all space-y-2">
-                        <div class="flex items-center justify-between">
-                            <span class="font-mono text-xs font-bold text-slate-300">${inc.id}</span>
+                    <button onclick="selectIncident('${inc.id}')" class="w-full text-left p-4 rounded-2xl border ${active ? "bg-dark-800 border-cyber-500" : "bg-dark-900 border-slate-800 hover:border-slate-700"} transition-colors space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-mono text-xs font-bold text-slate-300">${inc.id} • ${doneCount}/${inc.phases.length}</span>
                             <span class="px-2 py-0.5 rounded border text-[10px] font-mono font-bold ${inc.badge}">${inc.severity}</span>
                         </div>
                         <h3 class="text-sm font-bold text-white">${inc.title}</h3>
@@ -1943,6 +2563,11 @@
             }).join("");
 
             const current = incidents.find(i => i.id === selectedIncidentId) || incidents[0];
+            const checks = getIncidentChecks(current.id, current.phases.length);
+            const doneCount = checks.filter(Boolean).length;
+            const pct = Math.round((doneCount / current.phases.length) * 100);
+            const escapedCmd = current.command.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+
             const panel = document.getElementById("incident-detail-panel");
             panel.innerHTML = `
                 <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-800">
@@ -1961,15 +2586,39 @@
                     <p class="text-xs text-slate-300 leading-relaxed">${current.diagnosis}</p>
                 </div>
 
-                <div class="space-y-2">
-                    <ul class="space-y-2">
-                        ${current.mitigation.map(step => `
-                            <li class="flex items-start gap-2.5 text-xs text-slate-300">
-                                <i data-lucide="shield-alert" class="w-4 h-4 text-cyber-400 shrink-0 mt-0.5"></i>
-                                <span>${step}</span>
-                            </li>
-                        `).join("")}
-                    </ul>
+                <div class="p-4 rounded-xl bg-dark-950 border border-slate-800 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-mono font-bold text-cyber-400 uppercase">${current.commandLabel}</span>
+                        <button onclick="copyCurrentPlaybookCommand('${escapedCmd}')" class="px-2.5 py-1 rounded-lg bg-dark-800 hover:bg-dark-700 text-[11px] font-mono text-cyber-400 flex items-center gap-1">
+                            <i data-lucide="copy" class="w-3 h-3"></i>
+                            ${currentLang === "en" ? "Copy" : "Copiar"}
+                        </button>
+                    </div>
+                    <pre class="text-xs font-mono text-slate-200 overflow-x-auto">${current.command}</pre>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between text-xs font-semibold">
+                        <span class="text-white">${currentLang === "en" ? "Response Checklist" : "Checklist de Execução"}</span>
+                        <span class="font-mono text-emerald-400">${doneCount}/${current.phases.length} (${pct}%)</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-dark-950 overflow-hidden border border-slate-800">
+                        <div class="h-full bg-emerald-400 transition-all duration-300" style="width: ${pct}%"></div>
+                    </div>
+                    <div class="space-y-2">
+                        ${current.phases.map((p, idx) => {
+                            const checked = Boolean(checks[idx]);
+                            return `
+                                <label class="flex items-start gap-3 p-3 rounded-xl bg-dark-950 border ${checked ? "border-emerald-500/40" : "border-slate-800"} cursor-pointer transition-colors">
+                                    <input type="checkbox" ${checked ? "checked" : ""} onchange="togglePlaybookStep('${current.id}', ${idx}, ${current.phases.length})" class="mt-0.5 accent-emerald-500 w-4 h-4 rounded shrink-0">
+                                    <div class="text-xs space-y-0.5">
+                                        <span class="inline-block px-1.5 py-0.5 rounded bg-dark-800 font-mono text-[10px] font-bold text-cyber-400">${p.phase}</span>
+                                        <p class="${checked ? "text-slate-300 line-through" : "text-slate-200"}">${p.step}</p>
+                                    </div>
+                                </label>
+                            `;
+                        }).join("")}
+                    </div>
                 </div>
             `;
             lucide.createIcons();
@@ -1983,15 +2632,22 @@
         function exportIncidentPlaybook() {
             const incidents = socIncidentsByLang[currentLang] || socIncidentsByLang.pt;
             const current = incidents.find(i => i.id === selectedIncidentId) || incidents[0];
+            const checks = getIncidentChecks(current.id, current.phases.length);
             const content = [
                 `PULSESEC - ${current.id} (${current.severity})`,
                 current.title,
                 `====================================================`,
+                `EVIDENCE / LOG:`,
                 current.rawLog,
                 ``,
+                `DIAGNOSIS:`,
                 current.diagnosis,
                 ``,
-                ...current.mitigation.map((m, idx) => `${idx + 1}. ${m}`)
+                `COMMAND (${current.commandLabel}):`,
+                current.command,
+                ``,
+                `CHECKLIST:`,
+                ...current.phases.map((p, idx) => `[${checks[idx] ? "x" : " "}] (${p.phase}) ${p.step}`)
             ].join("\n");
 
             const blob = new Blob([content], { type: "text/plain;charset=utf-8;" });
@@ -2007,7 +2663,8 @@
 
         // Inicialização (padrão Português)
         loadHygieneState();
-        for (let i = 0; i < 2; i++) registerEventOnGlobe();
+        loadPlaybookProgress();
+        for (let i = 0; i < 4; i++) registerEventOnGlobe();
         drawGlobe();
         setLanguage("pt");
     </script>
